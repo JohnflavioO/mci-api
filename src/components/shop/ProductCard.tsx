@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Package } from "lucide-react";
+import { Heart, Package, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -105,55 +105,61 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     else toast.error("Quantidade máxima em estoque já está no carrinho.");
   };
 
+  const lowStock = !unavailable && product.stock != null && product.stock > 0 && product.stock <= 3;
+  const overline = [product.brand, product.category].filter(Boolean).join(" · ");
+  const priceClass = "font-display text-xl font-bold tracking-tight text-[#171a1f] sm:text-2xl";
+
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/70 bg-card p-2 shadow-sm sm:min-h-[420px] sm:p-3 transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg focus-within:border-brand/50">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_10px_30px_-24px_rgba(15,23,42,.45)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_44px_-30px_rgba(15,23,42,.6)] focus-within:ring-2 focus-within:ring-brand/40">
       <Link to="/produto/$slug" params={{ slug: slugifyProductName(product.name) }} className="flex flex-1 flex-col outline-none">
-        <div className="relative isolate overflow-hidden rounded-lg bg-white">
-          <ProductImage src={product.images[0]} alt={product.name} className="aspect-square w-full object-contain p-2 transition-all sm:p-3 duration-500 group-hover:scale-[1.035] group-hover:brightness-[0.96]" />
+        <div className="relative isolate overflow-hidden bg-[#f5f5f3]">
+          <ProductImage src={product.images[0]} alt={product.name} className="aspect-square w-full object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04] sm:p-6" />
           {secondImage && (
-            <ProductImage src={secondImage} alt={product.name + " — segunda imagem"} className="pointer-events-none absolute inset-0 aspect-square w-full bg-white p-2 opacity-0 sm:p-3 transition-opacity duration-300 group-hover:opacity-100" />
+            <ProductImage src={secondImage} alt={product.name + " — segunda imagem"} className="pointer-events-none absolute inset-0 aspect-square w-full object-contain p-4 opacity-0 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-100 sm:p-6" />
           )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden justify-center md:flex bg-gradient-to-t from-black/10 to-transparent pb-3 pt-8 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
-            <span className="rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-transform duration-300 group-hover:translate-y-0 translate-y-2">
-              Comprar agora
-            </span>
-          </div>
-          {hasResellerDiscount && (
-            <span
-              className="absolute right-2 top-2 inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-white/80 bg-orange-500 px-2 text-xs font-extrabold leading-none text-white shadow-sm"
-              aria-label={`Economize ${discountPercent}% em relação ao preço para cliente final`}
-              title={`Preço de revenda ${discountPercent}% abaixo do preço para cliente final`}
-            >
-              -{discountPercent}%
-            </span>
+          {(hasResellerDiscount || lowStock || unavailable) && (
+            <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex flex-col items-start gap-1 sm:left-3 sm:top-3">
+              {hasResellerDiscount && (
+                <span className="rounded-md bg-brand px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm sm:text-[11px]" aria-label={`Preço de revenda ${discountPercent}% abaixo do preço para cliente final`}>
+                  -{discountPercent}% revenda
+                </span>
+              )}
+              {lowStock && <span className="rounded-md bg-[#171a1f] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm sm:text-[11px]">Últimas unidades</span>}
+              {unavailable && <span className="rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-foreground shadow-sm ring-1 ring-black/10 sm:text-[11px]">Indisponível</span>}
+            </div>
           )}
-          {unavailable && <span className={`absolute right-2 z-10 rounded-md bg-foreground/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-background shadow-sm ${hasResellerDiscount ? "top-11" : "top-2"}`}>Indisponível</span>}
         </div>
-        <div className="flex flex-1 flex-col px-0.5 pt-2.5 sm:px-1 sm:pt-4">
-          <p className="mb-1 truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-[10px]">{product.category}</p>
-          <p className="line-clamp-2 min-h-[2.5rem] font-display text-[13px] font-semibold leading-snug sm:min-h-[2.75rem] sm:text-sm transition-colors group-hover:text-brand">{product.name}</p>
-          <div className="mt-auto flex flex-col pt-2 sm:min-h-[5.25rem] sm:pt-3">
+        <div className="flex flex-1 flex-col px-3 pt-3 sm:px-4 sm:pt-4">
+          {overline && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-brand sm:text-[11px]">{overline}</p>}
+          <h3 className="mt-1 line-clamp-2 min-h-[2.5rem] font-display text-sm font-semibold leading-snug text-foreground sm:min-h-[2.75rem] sm:text-base">{product.name}</h3>
+          <div className="mt-auto pt-3">
             {hasResellerPrice ? (
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-brand">Seu preço de revenda</p>
-                <p className="font-display text-lg font-bold text-foreground sm:text-xl">{formatPrice(resellerPrice!, product.currency)}</p>
-                <p className="truncate text-[11px] text-muted-foreground sm:text-xs">Preço final: {formatPrice(product.customerPrice!, product.currency)}</p>
-                {discountPercent != null && discountPercent > 0 && <span className="mt-1 inline-flex rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-semibold text-brand">{discountPercent}% de desconto</span>}
-              </div>
+              <>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Seu preço de revenda</p>
+                <p className={priceClass}>{formatPrice(resellerPrice!, product.currency)}</p>
+                <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
+                  {hasResellerDiscount ? <span className="line-through">{formatPrice(product.customerPrice!, product.currency)}</span> : formatPrice(product.customerPrice!, product.currency)} · cliente final
+                </p>
+              </>
             ) : (
-              <p className="font-display text-lg font-bold tracking-tight sm:text-xl">{priceLabel(product)}</p>
+              <p className={priceClass}>{priceLabel(product)}</p>
             )}
-            <p className={`mt-1 text-[11px] sm:mt-2 ${unavailable ? "text-destructive" : "text-muted-foreground"}`}>{availabilityLabel(product)}</p>
+            <p className={`mt-1.5 flex items-center gap-1.5 text-[11px] sm:text-xs ${unavailable ? "text-destructive" : "text-muted-foreground"}`}>
+              <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${unavailable ? "bg-destructive" : product.stock == null ? "bg-amber-500" : "bg-emerald-500"}`} />
+              {availabilityLabel(product)}
+            </p>
           </div>
         </div>
       </Link>
-      <button type="button" onClick={() => { if (!userId) { toast.info("Entre na sua conta para salvar seus favoritos."); window.location.assign("/entrar"); return; } favoriteMutation.mutate(); }} disabled={favoriteMutation.isPending} aria-label={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} title={favorite ? "Remover dos favoritos" : "Salvar nos favoritos"} className="absolute left-3.5 top-3.5 z-20 grid size-8 place-items-center sm:left-5 sm:top-5 sm:size-9 rounded-full border border-slate-200 bg-white/95 text-slate-600 shadow-sm transition hover:scale-105 hover:text-[#ff681f] disabled:opacity-50">
-        <Heart className={favorite ? "size-4 fill-[#ff681f] text-[#ff681f]" : "size-4"} />
+      <button type="button" onClick={() => { if (!userId) { toast.info("Entre na sua conta para salvar seus favoritos."); window.location.assign("/entrar"); return; } favoriteMutation.mutate(); }} disabled={favoriteMutation.isPending} aria-label={favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} title={favorite ? "Remover dos favoritos" : "Salvar nos favoritos"} className="absolute right-2.5 top-2.5 z-20 grid size-8 place-items-center rounded-full bg-white/95 text-slate-600 shadow-sm ring-1 ring-black/5 transition hover:scale-105 hover:text-brand disabled:opacity-50 sm:right-3 sm:top-3 sm:size-9">
+        <Heart className={favorite ? "size-4 fill-brand text-brand" : "size-4"} />
       </button>
-      <button type="button" disabled={!canSell(product)} onClick={addToCart}
-        className="mt-2.5 h-9 w-full shrink-0 rounded-lg bg-orange-500 text-xs font-bold sm:mt-3 sm:h-10 sm:text-sm text-white shadow-sm transition-all duration-200 hover:bg-orange-600 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100">
-        {unavailable ? "Indisponível" : <><span className="sm:hidden">Adicionar</span><span className="hidden sm:inline">Adicionar ao carrinho</span></>}
-      </button>
+      <div className="px-3 pb-3 sm:px-4 sm:pb-4">
+        <button type="button" disabled={!canSell(product)} onClick={addToCart}
+          className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#171a1f] text-xs font-semibold text-white transition-colors duration-200 hover:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 sm:h-11 sm:text-sm">
+          {unavailable ? "Indisponível" : <><ShoppingBag className="size-4" aria-hidden /><span className="sm:hidden">Adicionar</span><span className="hidden sm:inline">Adicionar ao carrinho</span></>}
+        </button>
+      </div>
     </article>
   );
 }

@@ -207,3 +207,18 @@
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+/* Faixa rolante (home): o conteúdo é duplicado e desliza metade da largura, em loop contínuo. */
+@keyframes sh-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sh-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: sh-marquee var(--sh-marquee-duration, 38s) linear infinite;
+}
+.sh-marquee:hover .sh-marquee__track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-marquee__track { animation: none; }
+}

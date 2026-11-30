@@ -21,6 +21,7 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { SiteShell } from "@/components/shop/SiteShell";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { AnnouncementBar, BenefitsSection, OfferBand, SpotlightProduct, TrustStrip } from "@/components/shop/HomeSections";
 import { catalogService } from "@/services";
 import { categoriesOf } from "@/services/catalog";
 
@@ -56,7 +57,8 @@ function Index() {
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: catalogService.list });
   const products = catalog.data && !catalog.data.isDemo ? catalog.data.products : [];
   const categories = categoriesOf(products);
-  const featured = products.slice(0, 8);
+  const [tab, setTab] = useState<string | null>(null);
+  const featured = (tab ? products.filter((product) => product.category === tab) : products).slice(0, 8);
 
   const searchCatalog = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -66,15 +68,7 @@ function Index() {
   return (
     <SiteShell>
       <section className="bg-white">
-        <div className="border-b border-slate-200 bg-[#202329] text-white">
-          <div className="mx-auto flex max-w-7xl items-center gap-x-6 overflow-x-auto whitespace-nowrap px-4 py-2 text-[11px] [scrollbar-width:none] [&>*]:shrink-0 sm:flex-wrap sm:gap-x-8 sm:gap-y-2 font-medium tracking-wide text-white/75 sm:justify-start">
-            <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5 text-[#ff681f]" /> Compra segura e atendimento especializado</span>
-            <span className="hidden h-3 w-px bg-white/20 sm:block" />
-            <span className="inline-flex items-center gap-2"><Truck className="size-3.5 text-[#ff681f]" /> Enviamos para todo o Brasil</span>
-            <span className="hidden h-3 w-px bg-white/20 sm:block" />
-            <span>Condições especiais para revendedores aprovados</span>
-          </div>
-        </div>
+        <AnnouncementBar />
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-4 sm:pb-7 sm:pt-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -121,17 +115,28 @@ function Index() {
           </div>
         </div>
       </section>
+      <TrustStrip />
 
       <section className="bg-[#f1f2f4]">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
           <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e95b19]">Seleção MCI</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-4xl">Produtos em destaque</h2>
-              <p className="mt-2 hidden text-sm sm:block text-muted-foreground">Conheça os equipamentos disponíveis no catálogo.</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#e95b19]">Seleção Store House</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:mt-2 sm:text-4xl">Destaques da loja</h2>
+              <p className="mt-2 hidden text-sm sm:block text-muted-foreground">Filtre por categoria e compare os equipamentos.</p>
             </div>
             <Link to="/catalogo" className="inline-flex items-center gap-2 text-sm font-semibold hover:text-[#e95b19]">Explorar produtos <ArrowRight className="size-4" /></Link>
           </div>
+          {categories.length > 1 && (
+            <div role="tablist" aria-label="Filtrar por categoria" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:mt-6 sm:px-0">
+              {[null, ...categories].map((category) => (
+                <button key={category ?? "todos"} type="button" role="tab" aria-selected={tab === category} onClick={() => setTab(category)}
+                  className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${tab === category ? "bg-[#171a1f] text-white" : "bg-white text-slate-700 ring-1 ring-black/10 hover:ring-brand"}`}>
+                  {category ?? "Todos"}
+                </button>
+              ))}
+            </div>
+          )}
           {catalog.isPending ? (
             <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">{[0,1,2,3].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white p-3"><div className="aspect-square rounded-xl bg-slate-200" /><div className="mt-4 h-3 w-1/3 rounded bg-slate-200" /><div className="mt-2 h-4 w-3/4 rounded bg-slate-200" /></div>)}</div>
           ) : featured.length > 0 ? (
@@ -148,6 +153,9 @@ function Index() {
           )}
         </div>
       </section>
+      <OfferBand />
+      <BenefitsSection />
+      <SpotlightProduct products={products} />
 
 
       <section className="relative overflow-hidden bg-[#f3f4f6] py-12 sm:py-16">
