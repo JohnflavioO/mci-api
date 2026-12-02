@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, ImagePlus, Loader2, Save, Trash2, Upload, X } from 
 import { getSupabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { AdminGate } from "@/components/portal/AdminGate";
+import { BANNER_AUDIENCE_LABEL, isMissingAudienceColumn, type BannerAudience } from "@/lib/homeBanners";
 
 export const Route = createFileRoute("/admin/banners")({
   head: () => ({ meta: [{ title: "Banners da home | MCI Xpress" }] }),
@@ -17,12 +18,14 @@ type Slide = {
   id: string; eyebrow: string; title: string; description: string | null;
   image_url: string; mobile_image_url: string | null; button_label: string;
   button_url: string; open_in_new_tab: boolean; sort_order: number; is_active: boolean; is_mini_banner: boolean;
+  /** Ausente enquanto a migração 20261202100000 não for aplicada. */
+  audience?: BannerAudience;
 };
 type SlideDraft = Omit<Slide, "id">;
 const emptySlide = (): SlideDraft => ({
   eyebrow: "MCI Xpress", title: "", description: "", image_url: "",
   mobile_image_url: "", button_label: "Ver produtos", button_url: "/catalogo", open_in_new_tab: false,
-  sort_order: 0, is_active: false, is_mini_banner: false,
+  sort_order: 0, is_active: false, is_mini_banner: false, audience: "todos",
 });
 
 function HomepageBannersPage() {
@@ -40,6 +43,18 @@ function HomepageBannersPage() {
     },
     retry: false,
   });
+  // A opção de público só aparece depois que a coluna existir no banco.
+  const audienceColumn = useQuery({
+    queryKey: ["admin", "homepage-hero-slides", "audience-column"],
+    queryFn: async () => {
+      const { error } = await getSupabase().from("homepage_hero_slides").select("audience").limit(1);
+      if (isMissingAudienceColumn(error)) return false;
+      if (error) throw error;
+      return true;
+    },
+    retry: false,
+  });
+  const audienceSupported = audienceColumn.data === true;
   const uploadImage = async (kind: "desktop" | "mobile", event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
@@ -100,6 +115,7 @@ function HomepageBannersPage() {
       if (draft.mobile_image_url && !draft.mobile_image_url.startsWith("https://")) throw new Error("A imagem mobile precisa usar HTTPS.");
       if (!(draft.button_url.startsWith("/") || draft.button_url.startsWith("https://"))) throw new Error("O destino deve ser uma rota interna ou URL HTTPS.");
       const payload = { ...draft, title: draft.title.trim(), description: draft.description?.trim() || null, mobile_image_url: draft.mobile_image_url?.trim() || null, updated_at: new Date().toISOString() };
+      if (!audienceSupported) delete (payload as { audience?: unknown }).audience;
       const request = editingId ? getSupabase().from("homepage_hero_slides").update(payload).eq("id", editingId) : getSupabase().from("homepage_hero_slides").insert(payload);
       const { error } = await request;
       if (error) throw error;
@@ -149,6 +165,17 @@ function HomepageBannersPage() {
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={draft.is_active} onChange={e=>setDraft({...draft,is_active:e.target.checked})}/> Publicar na home</label>
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={draft.is_mini_banner} onChange={e=>setDraft({...draft,is_mini_banner:e.target.checked, sort_order: e.target.checked ? 999 : draft.sort_order})}/> Usar como mini banner na seção de categorias</label>
         {draft.is_mini_banner && <p className="text-xs text-muted-foreground sm:col-span-2">Este banner será exibido ao lado de Iluminação e Acessórios. Não será exibido no carrossel principal. Mantenha apenas um banner marcado com esta opção.</p>}
+        {audienceSupported ? (
+          <label className="text-sm font-medium">Quem vê este banner
+            <select className={field} value={draft.audience ?? "todos"} onChange={e=>setDraft({...draft,audience:e.target.value as BannerAudience})}>
+              <option value="todos">{BANNER_AUDIENCE_LABEL.todos}</option>
+              <option value="revendedor">{BANNER_AUDIENCE_LABEL.revendedor}</option>
+            </select>
+            <span className="mt-1 block text-xs font-normal text-muted-foreground">Banners de revenda aparecem primeiro e só para revendedores logados; o banco bloqueia o acesso de quem não é revendedor.</span>
+          </label>
+        ) : audienceColumn.isSuccess ? (
+          <p className="text-xs text-muted-foreground sm:col-span-2">Para criar banners exclusivos de revenda, aplique no Supabase a migração 20261202100000_homepage_banner_audience.sql.</p>
+        ) : null}
       </div>
       <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs leading-5 text-blue-950"><strong>Padrão visual da nova homepage:</strong> desktop 1920 × 600 px (16:5); mobile 900 × 1125 px (4:5). A prévia mostra a proporção de exibição. Imagens fora da proporção serão sinalizadas para evitar cortes inesperados.</div>
       <div className="mt-5 flex flex-wrap gap-2"><Button onClick={()=>save.mutate()} disabled={save.isPending || uploading !== null}>{save.isPending || uploading !== null ? <Loader2 className="mr-2 size-4 animate-spin"/> : <Save className="mr-2 size-4"/>}{editingId ? "Salvar alterações" : "Cadastrar banner"}</Button>{editingId && <Button variant="outline" onClick={()=>{setDraft(emptySlide());setEditingId(null);}}>Cancelar edição</Button>}</div>
@@ -156,7 +183,7 @@ function HomepageBannersPage() {
     <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="font-semibold">Slides cadastrados</h3><span className="text-xs text-muted-foreground">{slides.data?.length ?? 0} banner(s)</span></div>
       {slides.isPending ? <p className="text-sm text-muted-foreground">Carregando banners…</p> : slides.isError ? <p className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">Não foi possível carregar. Verifique se a migration foi aplicada e se sua conta tem permissão administrativa.</p> : slides.data?.length ? slides.data.map((slide,index)=><article key={slide.id} className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-center">
         <div className="h-24 w-full shrink-0 overflow-hidden rounded-lg bg-muted sm:w-40"><img src={slide.image_url} alt="" className="h-full w-full object-cover"/></div>
-        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-semibold">{slide.title}</h4><span className={slide.is_active ? "rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800" : "rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"}>{slide.is_active ? "Publicado" : "Rascunho"}</span></div><p className="mt-1 text-sm text-muted-foreground">{slide.eyebrow} · {slide.button_label} · Ordem {slide.sort_order}{slide.is_mini_banner ? " · Mini banner" : ""}</p><p className="mt-1 truncate text-xs text-muted-foreground">{slide.image_url}</p></div>
+        <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="font-semibold">{slide.title}</h4><span className={slide.is_active ? "rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800" : "rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"}>{slide.is_active ? "Publicado" : "Rascunho"}</span>{slide.audience === "revendedor" && <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand">Somente revendedores</span>}</div><p className="mt-1 text-sm text-muted-foreground">{slide.eyebrow} · {slide.button_label} · Ordem {slide.sort_order}{slide.is_mini_banner ? " · Mini banner" : ""}</p><p className="mt-1 truncate text-xs text-muted-foreground">{slide.image_url}</p></div>
         <div className="flex flex-wrap gap-2"><Button variant="outline" size="icon" aria-label="Mover para cima" disabled={index===0} onClick={()=>void move(slide,-1)}><ArrowUp className="size-4"/></Button><Button variant="outline" size="icon" aria-label="Mover para baixo" disabled={index===slides.data!.length-1} onClick={()=>void move(slide,1)}><ArrowDown className="size-4"/></Button><Button variant="outline" onClick={()=>void toggle(slide)}>{slide.is_active ? "Desativar" : "Publicar"}</Button><Button variant="outline" onClick={()=>edit(slide)}>Editar</Button><Button variant="outline" size="icon" aria-label="Excluir banner" onClick={()=>{if(confirm("Excluir este banner permanentemente?")) remove.mutate(slide.id);}}><Trash2 className="size-4"/></Button></div>
       </article>) : <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Nenhum banner cadastrado. Cadastre o primeiro slide para ativar o carrossel da home.</p>}
     </section>

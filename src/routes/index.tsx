@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { fetchHomeBanners, type BannerAudience } from "@/lib/homeBanners";
 import { SiteShell } from "@/components/shop/SiteShell";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { catalogService } from "@/services";
@@ -40,12 +41,15 @@ export const Route = createFileRoute("/")({
 
 const categoryIcons = [Camera, AudioLines, Lightbulb, Package, Cable, Headphones];
 
-type HeroSlide = { id: string; eyebrow: string; title: string; description: string | null; image_url: string; mobile_image_url: string | null; button_label: string; button_url: string; open_in_new_tab: boolean; sort_order: number; is_mini_banner: boolean; is_active: boolean };
+type HeroSlide = { id: string; eyebrow: string; title: string; description: string | null; image_url: string; mobile_image_url: string | null; button_label: string; button_url: string; open_in_new_tab: boolean; sort_order: number; is_mini_banner: boolean; is_active: boolean; audience?: BannerAudience };
 
 function Index() {
   const [term, setTerm] = useState("");
   const [slideIndex, setSlideIndex] = useState(0);
-  const heroSlides = useQuery({ queryKey: ["homepage-hero-slides"], queryFn: async () => { const { data, error } = await getSupabase().from("homepage_hero_slides").select("id,eyebrow,title,description,image_url,mobile_image_url,button_label,button_url,open_in_new_tab,sort_order,is_mini_banner,is_active").eq("is_active", true).order("sort_order").order("created_at"); if (error) throw error; return (data ?? []) as HeroSlide[]; }, retry: false });
+  // A chave inclui a conta: ao entrar como revendedor (ou sair), os banners visíveis mudam.
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  useEffect(() => { const sb = getSupabase(); void sb.auth.getSession().then(({ data }) => setViewerId(data.session?.user.id ?? null)); const { data: listener } = sb.auth.onAuthStateChange((_event, session) => setViewerId(session?.user.id ?? null)); return () => listener.subscription.unsubscribe(); }, []);
+  const heroSlides = useQuery({ queryKey: ["homepage-hero-slides", viewerId], queryFn: async () => (await fetchHomeBanners()) as unknown as HeroSlide[], retry: false });
   const allHomepageBanners = heroSlides.data ?? [];
   const slides = allHomepageBanners.filter((slide) => !slide.is_mini_banner);
   const miniBanner = allHomepageBanners.find((slide) => slide.is_mini_banner && slide.is_active !== false);
