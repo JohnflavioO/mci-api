@@ -1,6 +1,6 @@
 import { apiFetch, ApiError } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
-import { isIeExempt, isValidCnpj, isValidIe, onlyDigits, UFS } from "@/lib/br-docs";
+import { isIeExempt, isValidCnpj, isValidCpf, isValidIe, onlyDigits, UFS } from "@/lib/br-docs";
 import { loginAdmin } from "./adminAuth";
 
 /** Retorna a primeira inconsistência do cadastro de revendedor, ou null. */
@@ -15,6 +15,53 @@ export function validateReseller(d: Record<string, string>): string | null {
   if (phone.length < 10 || phone.length > 11) return "Telefone inválido (DDD + número).";
   return null;
 }
+
+const validPhone = (v: string | undefined) => { const p = onlyDigits(v ?? ""); return p.length >= 10 && p.length <= 11; };
+const filled = (v: string | undefined, min = 2) => (v?.trim().length ?? 0) >= min;
+
+/** Pessoa física ou jurídica no cadastro de cliente final. */
+export type PersonType = "PF" | "PJ";
+
+/** Primeira inconsistência do cadastro de cliente final (PF ou PJ), ou null. */
+export function validateCustomer(d: Record<string, string>): string | null {
+  if (d["Tipo de pessoa"] === "PJ") {
+    if (!filled(d["Razão social"])) return "Informe a razão social.";
+    if (!isValidCnpj(d["CNPJ"] ?? "")) return "CNPJ inválido.";
+    if (!filled(d["Responsável"])) return "Informe o nome do responsável.";
+  } else {
+    if (!filled(d["Nome completo"], 3)) return "Informe seu nome completo.";
+    if (!isValidCpf(d["CPF"] ?? "")) return "CPF inválido.";
+  }
+  if (!validPhone(d["Telefone"])) return "Celular inválido (DDD + número).";
+  return null;
+}
+
+/** Primeira inconsistência do endereço, ou null. */
+export function validateAddress(d: Record<string, string>): string | null {
+  if (onlyDigits(d["CEP"] ?? "").length !== 8) return "CEP inválido.";
+  if (!filled(d["Endereço"])) return "Informe o endereço.";
+  if (!filled(d["Número"], 1)) return "Informe o número (ou S/N).";
+  if (!filled(d["Bairro"])) return "Informe o bairro.";
+  if (!filled(d["Cidade"])) return "Informe a cidade.";
+  if (!(UFS as readonly string[]).includes(d["Estado"] ?? "")) return "Selecione o estado.";
+  return null;
+}
+
+/** Endereço no formato que o checkout já usa para preencher a entrega. */
+export function addressMetadata(d: Record<string, string>): Record<string, string> {
+  return {
+    shipping_cep: onlyDigits(d["CEP"] ?? ""),
+    shipping_street: d["Endereço"]?.trim() ?? "",
+    shipping_number: d["Número"]?.trim() ?? "",
+    shipping_complement: d["Complemento"]?.trim() ?? "",
+    shipping_district: d["Bairro"]?.trim() ?? "",
+    shipping_city: d["Cidade"]?.trim() ?? "",
+    shipping_state: d["Estado"] ?? "",
+  };
+}
+
+/** Papéis cujo cadastro pede endereço (cliente compra; revendedor compra e precisa de UF). */
+export const roleNeedsAddress = (role: Role) => role !== "afiliado";
 
 export const healthService = {
   get: () =>
@@ -68,14 +115,33 @@ export const authService = {
     if (!email || !password) {
       throw new ApiError("Informe um e-mail e uma senha válidos.", 400);
     }
+    if (data["Confirmar e-mail"] !== undefined && data["Confirmar e-mail"].trim().toLowerCase() !== email) {
+      throw new ApiError("Os e-mails não coincidem. Confira os dois campos.", 400);
+    }
+    if (roleNeedsAddress(role)) {
+      const problem = validateAddress(data);
+      if (problem) throw new ApiError(problem, 400);
+    }
 
     const metadata: Record<string, string> = {
       registration_type: role,
     };
 
     if (role === "cliente") {
-      metadata["full_name"] = data["Nome completo"]?.trim() ?? "";
-      metadata["phone"] = data["Telefone"]?.trim() ?? "";
+      const problem = validateCustomer(data);
+      if (problem) throw new ApiError(problem, 400);
+      const personType: PersonType = data["Tipo de pessoa"] === "PJ" ? "PJ" : "PF";
+      metadata["person_type"] = personType;
+      if (personType === "PJ") {
+        metadata["full_name"] = data["Razão social"]?.trim() ?? "";
+        metadata["company_name"] = data["Razão social"]?.trim() ?? "";
+        metadata["responsible_name"] = data["Responsável"]?.trim() ?? "";
+        metadata["cnpj"] = onlyDigits(data["CNPJ"] ?? "");
+      } else {
+        metadata["full_name"] = data["Nome completo"]?.trim() ?? "";
+        metadata["cpf"] = onlyDigits(data["CPF"] ?? "");
+      }
+      metadata["phone"] = onlyDigits(data["Telefone"] ?? "");
     } else if (role === "revendedor") {
       const problem = validateReseller(data);
       if (problem) throw new ApiError(problem, 400);
@@ -88,10 +154,14 @@ export const authService = {
       metadata["full_name"] = data["Responsável"]?.trim() ?? "";
       metadata["phone"] = onlyDigits(data["Telefone"] ?? "");
     } else {
+      if (!filled(data["Nome completo"], 3)) throw new ApiError("Informe seu nome completo.", 400);
+      if (!isValidCpf(data["CPF"] ?? "")) throw new ApiError("CPF inválido.", 400);
+      if (!validPhone(data["Telefone"])) throw new ApiError("Telefone inválido (DDD + número).", 400);
       metadata["full_name"] = data["Nome completo"]?.trim() ?? "";
-      metadata["cpf"] = data["CPF"]?.trim() ?? "";
-      metadata["phone"] = data["Telefone"]?.trim() ?? "";
+      metadata["cpf"] = onlyDigits(data["CPF"] ?? "");
+      metadata["phone"] = onlyDigits(data["Telefone"] ?? "");
     }
+    if (roleNeedsAddress(role)) Object.assign(metadata, addressMetadata(data));
 
     const { data: signUpData, error } = await supabase.auth.signUp({
       email,
