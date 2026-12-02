@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import type { ChangeEvent } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Save, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Save, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
+import { ensureAdminSession, friendlyAdminError } from "@/lib/adminSession";
 import { Button } from "@/components/ui/button";
 import { AdminGate } from "@/components/portal/AdminGate";
+import { BannerImageField, type BannerImageKind } from "@/components/portal/BannerImageField";
 import { BANNER_AUDIENCE_LABEL, isMissingAudienceColumn, type BannerAudience } from "@/lib/homeBanners";
 
 export const Route = createFileRoute("/admin/banners")({
@@ -27,6 +28,8 @@ const emptySlide = (): SlideDraft => ({
   mobile_image_url: "", button_label: "Ver produtos", button_url: "/catalogo", open_in_new_tab: false,
   sort_order: 0, is_active: false, is_mini_banner: false, audience: "todos",
 });
+
+const urlField = (kind: BannerImageKind) => (kind === "desktop" ? "image_url" : "mobile_image_url");
 
 function HomepageBannersPage() {
   const qc = useQueryClient();
@@ -55,55 +58,46 @@ function HomepageBannersPage() {
     retry: false,
   });
   const audienceSupported = audienceColumn.data === true;
-  const uploadImage = async (kind: "desktop" | "mobile", event: ChangeEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-    input.value = "";
+  const setImageUrl = useCallback((kind: BannerImageKind, url: string) => {
+    setDraft(current => ({ ...current, [urlField(kind)]: url }));
+  }, []);
+  // Só atualiza quando o texto muda, para a prévia não provocar renders em cadeia.
+  const setDimensions = useCallback((kind: BannerImageKind, label: string) => {
+    setImageInfo(current => (current[kind] === label ? current : { ...current, [kind]: label }));
+  }, []);
+  const uploadImage = async (kind: BannerImageKind, file: File) => {
     if (!file.type.startsWith("image/")) { toast.error("Selecione um arquivo de imagem."); return; }
     if (file.size > 8 * 1024 * 1024) { toast.error("A imagem deve ter no máximo 8 MB."); return; }
     setUploading(kind);
     try {
       try {
         const bitmap = await createImageBitmap(file);
+        if (!bitmap.width || !bitmap.height) throw new Error("sem dimensões");
         const ratio = bitmap.width / bitmap.height;
         const recommendedRatio = kind === "desktop" ? 16 / 5 : 4 / 5;
         const ratioLabel = kind === "desktop" ? "16:5" : "4:5";
-        setImageInfo(current => ({ ...current, [kind]: `${bitmap.width} × ${bitmap.height}px` }));
+        setDimensions(kind, `${bitmap.width} × ${bitmap.height}px`);
         if (Math.abs(ratio - recommendedRatio) / recommendedRatio > 0.12) toast.warning(`A imagem tem ${bitmap.width} × ${bitmap.height}px. Recomendamos proporção ${ratioLabel}; ela poderá sofrer corte na vitrine.`);
         bitmap.close();
-      } catch { setImageInfo(current => ({ ...current, [kind]: "Dimensões não identificadas" })); }
+      } catch { setDimensions(kind, "Dimensões não identificadas"); }
       const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${kind}/${crypto.randomUUID()}.${extension}`;
+      const unique = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const path = `${kind}/${unique}.${extension}`;
+      await ensureAdminSession(getSupabase());
       const { data, error } = await getSupabase().storage.from("homepage-banners").upload(path, file, {
         cacheControl: "31536000", upsert: false, contentType: file.type,
       });
       if (error) throw error;
       const { data: publicData } = getSupabase().storage.from("homepage-banners").getPublicUrl(data.path);
-      setDraft(current => ({ ...current, [kind === "desktop" ? "image_url" : "mobile_image_url"]: publicData.publicUrl }));
+      setImageUrl(kind, publicData.publicUrl);
       toast.success(kind === "desktop" ? "Imagem desktop enviada." : "Imagem mobile enviada.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Não foi possível enviar a imagem.";
+      const message = friendlyAdminError(error, "Não foi possível enviar a imagem.");
       toast.error(message.includes("Bucket not found") ? "O armazenamento de banners ainda não foi configurado. Aplique a migration atualizada do projeto." : message);
     } finally {
       setUploading(null);
     }
   };
-  const ImageUploadField = ({ kind, label, url, hint }: { kind: "desktop" | "mobile"; label: string; url: string; hint: string }) => (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium">{label}</label>
-      <div className="rounded-lg border border-dashed p-3">
-        <div className="mb-3 flex items-center justify-between gap-2"><span className="rounded-md bg-primary/10 px-2 py-1 text-[11px] font-semibold text-primary">{kind === "desktop" ? "Banner horizontal · 16:5" : "Banner vertical · 4:5"}</span><span className="text-[11px] text-muted-foreground">{imageInfo[kind] ?? "Aguardando imagem"}</span></div>
-        {url ? <div className={`mb-3 overflow-hidden rounded-md bg-muted ${kind === "desktop" ? "aspect-[16/5]" : "mx-auto aspect-[4/5] max-w-[220px]"}`}><img src={url} alt={`Prévia da imagem ${kind}`} onLoad={event => { const { naturalWidth, naturalHeight } = event.currentTarget; const label = `${naturalWidth} × ${naturalHeight}px`; setImageInfo(current => current[kind] === label ? current : { ...current, [kind]: label }); }} className="h-full w-full object-cover" /></div> : <div className={`mb-3 flex items-center justify-center rounded-md bg-muted/60 text-sm text-muted-foreground ${kind === "desktop" ? "aspect-[16/5]" : "mx-auto aspect-[4/5] max-w-[220px]"}`}>Prévia da imagem</div>}
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading !== null} onChange={event => void uploadImage(kind, event)} className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-foreground file:px-3 file:py-2 file:text-background" />
-        <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
-        {url && <div className="mt-2 flex items-center justify-between gap-2"><span className="truncate text-xs text-muted-foreground">{url}</span><Button type="button" size="sm" variant="ghost" onClick={() => setDraft(current => ({ ...current, [kind === "desktop" ? "image_url" : "mobile_image_url"]: "" }))}><X className="mr-1 size-3" />Remover</Button></div>}
-      </div>
-      <label className="block text-xs text-muted-foreground">Ou cole uma URL HTTPS existente
-        <input className={field} value={url} onChange={event => setDraft(current => ({ ...current, [kind === "desktop" ? "image_url" : "mobile_image_url"]: event.target.value }))} placeholder="https://..." />
-      </label>
-    </div>
-  );
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["admin", "homepage-hero-slides"] });
     await qc.invalidateQueries({ queryKey: ["homepage-hero-slides"] });
@@ -116,22 +110,24 @@ function HomepageBannersPage() {
       if (!(draft.button_url.startsWith("/") || draft.button_url.startsWith("https://"))) throw new Error("O destino deve ser uma rota interna ou URL HTTPS.");
       const payload = { ...draft, title: draft.title.trim(), description: draft.description?.trim() || null, mobile_image_url: draft.mobile_image_url?.trim() || null, updated_at: new Date().toISOString() };
       if (!audienceSupported) delete (payload as { audience?: unknown }).audience;
+      await ensureAdminSession(getSupabase());
       const request = editingId ? getSupabase().from("homepage_hero_slides").update(payload).eq("id", editingId) : getSupabase().from("homepage_hero_slides").insert(payload);
       const { error } = await request;
       if (error) throw error;
     },
     onSuccess: async () => { toast.success("Banner salvo."); setDraft(emptySlide()); setEditingId(null); await refresh(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyAdminError(e)),
   });
   const remove = useMutation({
-    mutationFn: async (id: string) => { const { error } = await getSupabase().from("homepage_hero_slides").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { await ensureAdminSession(getSupabase()); const { error } = await getSupabase().from("homepage_hero_slides").delete().eq("id", id); if (error) throw error; },
     onSuccess: async () => { toast.success("Banner removido."); await refresh(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyAdminError(e)),
   });
   const edit = (slide: Slide) => { setEditingId(slide.id); setDraft({ ...slide }); };
   const toggle = async (slide: Slide) => {
+    try { await ensureAdminSession(getSupabase()); } catch (error) { toast.error(friendlyAdminError(error)); return; }
     const { error } = await getSupabase().from("homepage_hero_slides").update({ is_active: !slide.is_active, updated_at: new Date().toISOString() }).eq("id", slide.id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(friendlyAdminError(error));
     else { toast.success(slide.is_active ? "Banner desativado." : "Banner publicado."); await refresh(); }
   };
   const move = async (slide: Slide, delta: number) => {
@@ -139,10 +135,11 @@ function HomepageBannersPage() {
     const i = ordered.findIndex(s => s.id === slide.id), j = i + delta;
     if (j < 0 || j >= ordered.length) return;
     const other = ordered[j]!;
+    try { await ensureAdminSession(getSupabase()); } catch (error) { toast.error(friendlyAdminError(error)); return; }
     const { error } = await getSupabase().from("homepage_hero_slides").update({ sort_order: other.sort_order, updated_at: new Date().toISOString() }).eq("id", slide.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyAdminError(error)); return; }
     const { error: secondError } = await getSupabase().from("homepage_hero_slides").update({ sort_order: slide.sort_order, updated_at: new Date().toISOString() }).eq("id", other.id);
-    if (secondError) { toast.error(secondError.message); return; }
+    if (secondError) { toast.error(friendlyAdminError(secondError)); return; }
     await refresh();
   };
   const field = "mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -156,12 +153,13 @@ function HomepageBannersPage() {
         <label className="text-sm font-medium">Texto de apoio<input className={field} value={draft.description ?? ""} onChange={e=>setDraft({...draft,description:e.target.value})} placeholder="Frase curta da campanha"/></label>
         <label className="text-sm font-medium">Etiqueta superior<input className={field} value={draft.eyebrow} onChange={e=>setDraft({...draft,eyebrow:e.target.value})} placeholder="Lançamento, marca ou categoria"/></label>
         <div className="sm:col-span-2 grid gap-4 lg:grid-cols-2">
-          <ImageUploadField kind="desktop" label="Imagem desktop *" url={draft.image_url} hint="Tamanho recomendado: 1920 × 600 px (proporção 16:5). Arte horizontal para a vitrine em largura total. JPG, PNG, WebP ou AVIF; até 8 MB." />
-          <ImageUploadField kind="mobile" label="Imagem mobile (opcional)" url={draft.mobile_image_url ?? ""} hint="Tamanho recomendado: 900 × 1125 px (proporção 4:5). Usada em celulares para evitar cortes da arte desktop; até 8 MB." />
+          <BannerImageField kind="desktop" label="Imagem desktop *" url={draft.image_url} info={imageInfo.desktop} disabled={uploading !== null} fieldClassName={field} onFile={(kind, file) => void uploadImage(kind, file)} onUrlChange={setImageUrl} onDimensions={setDimensions} hint="Tamanho recomendado: 1920 × 600 px (proporção 16:5). Arte horizontal para a vitrine em largura total. JPG, PNG, WebP ou AVIF; até 8 MB." />
+          <BannerImageField kind="mobile" label="Imagem mobile (opcional)" url={draft.mobile_image_url ?? ""} info={imageInfo.mobile} disabled={uploading !== null} fieldClassName={field} onFile={(kind, file) => void uploadImage(kind, file)} onUrlChange={setImageUrl} onDimensions={setDimensions} hint="Tamanho recomendado: 900 × 1125 px (proporção 4:5). Usada em celulares para evitar cortes da arte desktop; até 8 MB." />
         </div>
         <label className="text-sm font-medium">Texto do botão<input className={field} value={draft.button_label} onChange={e=>setDraft({...draft,button_label:e.target.value})} placeholder="Ver produtos"/></label>
         <label className="min-w-0 text-sm font-medium xl:col-span-2">Link de destino do banner (página do produto)<input className={field} value={draft.button_url} onChange={e=>setDraft({...draft,button_url:e.target.value})} placeholder="/produto/slug-do-produto"/><span className="mt-1 block text-xs font-normal text-muted-foreground">Informe a URL legível do produto, por exemplo /produto/amaran-ray-360c. Os links dos produtos usam o nome do produto na URL. A imagem e o botão abrirão este destino. Também aceita /catalogo ou uma URL HTTPS.</span></label>
-        <label className="text-sm font-medium">Comportamento do link<select className={field} value={draft.open_in_new_tab ? "new" : "same"} onChange={e=>setDraft({...draft,open_in_new_tab:e.target.value === "new"})}><option value="same">Abrir na mesma aba</option><option value="new">Abrir em nova aba</option></select><span className="mt-1 block text-xs font-normal text-muted-foreground">Aplica-se ao clique na imagem do banner e no botão.</span></label>\n        <label className="text-sm font-medium">Ordem de exibição<input type="number" min={0} className={field} value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:Number(e.target.value)||0})}/></label>
+        <label className="text-sm font-medium">Comportamento do link<select className={field} value={draft.open_in_new_tab ? "new" : "same"} onChange={e=>setDraft({...draft,open_in_new_tab:e.target.value === "new"})}><option value="same">Abrir na mesma aba</option><option value="new">Abrir em nova aba</option></select><span className="mt-1 block text-xs font-normal text-muted-foreground">Aplica-se ao clique na imagem do banner e no botão.</span></label>
+        <label className="text-sm font-medium">Ordem de exibição<input type="number" min={0} className={field} value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:Number(e.target.value)||0})}/></label>
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={draft.is_active} onChange={e=>setDraft({...draft,is_active:e.target.checked})}/> Publicar na home</label>
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={draft.is_mini_banner} onChange={e=>setDraft({...draft,is_mini_banner:e.target.checked, sort_order: e.target.checked ? 999 : draft.sort_order})}/> Usar como mini banner na seção de categorias</label>
         {draft.is_mini_banner && <p className="text-xs text-muted-foreground sm:col-span-2">Este banner será exibido ao lado de Iluminação e Acessórios. Não será exibido no carrossel principal. Mantenha apenas um banner marcado com esta opção.</p>}
