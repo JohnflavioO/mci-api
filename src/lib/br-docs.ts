@@ -110,3 +110,29 @@ export function isValidIe(value: string, uf: string): boolean {
   const d = onlyDigits(value);
   return Boolean(rule) && d.length >= 8 && !/^(\d)\1+$/.test(d) && rule(d);
 }
+
+/** CPF com dígitos verificadores. */
+export function isValidCpf(value: string): boolean {
+  const c = onlyDigits(value);
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  const dv = (len: number) => {
+    const s = Array.from({ length: len }, (_, i) => Number(c[i]) * (len + 1 - i)).reduce((a, b) => a + b, 0);
+    const r = (s * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return dv(9) === Number(c[9]) && dv(10) === Number(c[10]);
+}
+
+/** Máscaras de digitação (aceitam texto parcial). */
+export const formatCpf = (v: string) => onlyDigits(v).slice(0, 11)
+  .replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+export const formatCnpj = (v: string) => onlyDigits(v).slice(0, 14)
+  .replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+export const formatCep = (v: string) => onlyDigits(v).slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2");
+export const formatPhone = (v: string) => {
+  const d = onlyDigits(v).slice(0, 11);
+  if (d.length <= 2) return d ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
