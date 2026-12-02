@@ -10,13 +10,14 @@ import { AdminCommissionsReport } from "@/components/portal/AdminCommissionsRepo
 import { AdminPermissionsSection } from "@/components/portal/AdminPermissionsSection";
 import { AdminMarketingSection } from "@/components/portal/AdminMarketingSection";
 import { AdminStorefrontNotifications } from "@/components/portal/AdminStorefrontNotifications";
+import { AdminWebchatSettings } from "@/components/portal/AdminWebchatSettings";
 import { AdminProgressiveDiscounts } from "@/components/portal/AdminProgressiveDiscounts";
 import { AffiliateOverview, AffiliateSectionView } from "@/components/portal/AffiliateOverview";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight, ArrowUpRight, BadgePercent, Building2, Cable, CheckCircle2, CircleDollarSign, ImagePlus,
   Clock, FileEdit, Link2, Package, Plus, Receipt, Settings, ShieldCheck, ShoppingCart,
-  Store, Tags, Upload, Users, Wallet, UserRoundCog, TrendingUp, Megaphone, type LucideIcon,
+  Store, Tags, Upload, Users, Wallet, UserRoundCog, TrendingUp, Megaphone, MessageCircle, type LucideIcon,
 } from "lucide-react";
 import { Coins, Gift } from "lucide-react";
 import { portalService } from "@/services";
@@ -57,6 +58,7 @@ export const portals = {
       { slug: "promocoes", label: "Promoções", icon: BadgePercent, group: "Marketing", description: "Cadastre e gerencie campanhas promocionais." },
       { slug: "cupons", label: "Cupons de desconto", icon: Tags, group: "Marketing", description: "Crie códigos de desconto, validade e limites de uso." },
       { slug: "notificacoes", label: "Notificações da loja", icon: Megaphone, group: "Marketing", description: "Configure prova social, promoções e avisos flutuantes na loja." },
+      { slug: "webchat", label: "Webchat (atendimento)", icon: MessageCircle, group: "Marketing", description: "Instale o chat de atendimento do Tendidesk na loja." },
       { slug: "pontos-clientes", label: "Store House Pontos", icon: Coins, group: "Marketing", description: "Programa de pontos do cliente final: regras e saldo dos clientes." },
       { slug: "pedidos", label: "Pedidos", icon: ShoppingCart, group: "Operação comercial", description: "Pedidos de clientes e revendedores." },
       { slug: "precos", label: "Preços", icon: Tags, group: "Operação comercial", description: "Tabelas de preço para clientes e revendedores." },
@@ -280,6 +282,7 @@ export function PortalSectionView({ portal, slug }: { portal: PortalKey; slug: s
   if (portal === "admin" && slug === "permissoes") return <AdminPermissionsSection />;
   if (portal === "admin" && (slug === "promocoes" || slug === "cupons")) return <AdminMarketingSection kind={slug} />;
   if (portal === "admin" && slug === "notificacoes") return <AdminStorefrontNotifications />;
+  if (portal === "admin" && slug === "webchat") return <AdminWebchatSettings />;
   if (portal === "admin" && slug === "pontos-clientes") return <AdminLoyaltySection />;
   if (portal === "admin" && slug === "comissoes") return <AdminCommissionsReport />;
   if (portal === "admin" && slug === "desconto-progressivo") return <AdminProgressiveDiscounts />;
