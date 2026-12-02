@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Save, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
+import { ensureAdminSession, friendlyAdminError } from "@/lib/adminSession";
 import { Button } from "@/components/ui/button";
 import { AdminGate } from "@/components/portal/AdminGate";
 import { BannerImageField, type BannerImageKind } from "@/components/portal/BannerImageField";
@@ -71,6 +72,7 @@ function HomepageBannersPage() {
     try {
       try {
         const bitmap = await createImageBitmap(file);
+        if (!bitmap.width || !bitmap.height) throw new Error("sem dimensões");
         const ratio = bitmap.width / bitmap.height;
         const recommendedRatio = kind === "desktop" ? 16 / 5 : 4 / 5;
         const ratioLabel = kind === "desktop" ? "16:5" : "4:5";
@@ -81,6 +83,7 @@ function HomepageBannersPage() {
       const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const unique = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const path = `${kind}/${unique}.${extension}`;
+      await ensureAdminSession(getSupabase());
       const { data, error } = await getSupabase().storage.from("homepage-banners").upload(path, file, {
         cacheControl: "31536000", upsert: false, contentType: file.type,
       });
@@ -89,7 +92,7 @@ function HomepageBannersPage() {
       setImageUrl(kind, publicData.publicUrl);
       toast.success(kind === "desktop" ? "Imagem desktop enviada." : "Imagem mobile enviada.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Não foi possível enviar a imagem.";
+      const message = friendlyAdminError(error, "Não foi possível enviar a imagem.");
       toast.error(message.includes("Bucket not found") ? "O armazenamento de banners ainda não foi configurado. Aplique a migration atualizada do projeto." : message);
     } finally {
       setUploading(null);
@@ -107,22 +110,24 @@ function HomepageBannersPage() {
       if (!(draft.button_url.startsWith("/") || draft.button_url.startsWith("https://"))) throw new Error("O destino deve ser uma rota interna ou URL HTTPS.");
       const payload = { ...draft, title: draft.title.trim(), description: draft.description?.trim() || null, mobile_image_url: draft.mobile_image_url?.trim() || null, updated_at: new Date().toISOString() };
       if (!audienceSupported) delete (payload as { audience?: unknown }).audience;
+      await ensureAdminSession(getSupabase());
       const request = editingId ? getSupabase().from("homepage_hero_slides").update(payload).eq("id", editingId) : getSupabase().from("homepage_hero_slides").insert(payload);
       const { error } = await request;
       if (error) throw error;
     },
     onSuccess: async () => { toast.success("Banner salvo."); setDraft(emptySlide()); setEditingId(null); await refresh(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyAdminError(e)),
   });
   const remove = useMutation({
-    mutationFn: async (id: string) => { const { error } = await getSupabase().from("homepage_hero_slides").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { await ensureAdminSession(getSupabase()); const { error } = await getSupabase().from("homepage_hero_slides").delete().eq("id", id); if (error) throw error; },
     onSuccess: async () => { toast.success("Banner removido."); await refresh(); },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyAdminError(e)),
   });
   const edit = (slide: Slide) => { setEditingId(slide.id); setDraft({ ...slide }); };
   const toggle = async (slide: Slide) => {
+    try { await ensureAdminSession(getSupabase()); } catch (error) { toast.error(friendlyAdminError(error)); return; }
     const { error } = await getSupabase().from("homepage_hero_slides").update({ is_active: !slide.is_active, updated_at: new Date().toISOString() }).eq("id", slide.id);
-    if (error) toast.error(error.message);
+    if (error) toast.error(friendlyAdminError(error));
     else { toast.success(slide.is_active ? "Banner desativado." : "Banner publicado."); await refresh(); }
   };
   const move = async (slide: Slide, delta: number) => {
@@ -130,10 +135,11 @@ function HomepageBannersPage() {
     const i = ordered.findIndex(s => s.id === slide.id), j = i + delta;
     if (j < 0 || j >= ordered.length) return;
     const other = ordered[j]!;
+    try { await ensureAdminSession(getSupabase()); } catch (error) { toast.error(friendlyAdminError(error)); return; }
     const { error } = await getSupabase().from("homepage_hero_slides").update({ sort_order: other.sort_order, updated_at: new Date().toISOString() }).eq("id", slide.id);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(friendlyAdminError(error)); return; }
     const { error: secondError } = await getSupabase().from("homepage_hero_slides").update({ sort_order: slide.sort_order, updated_at: new Date().toISOString() }).eq("id", other.id);
-    if (secondError) { toast.error(secondError.message); return; }
+    if (secondError) { toast.error(friendlyAdminError(secondError)); return; }
     await refresh();
   };
   const field = "mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
