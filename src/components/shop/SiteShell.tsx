@@ -16,15 +16,15 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link
       to="/"
-      className="group inline-flex w-[124px] min-w-[124px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[190px] md:min-w-[190px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="group inline-flex w-[118px] min-w-[118px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[150px] md:min-w-[150px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       aria-label="Store House — início"
     >
       <img
-        src={inverted ? "/store-house-logo-dark.png" : "/store-house-logo.png"}
+        src="/logo_MultiSet_Store.png"
         alt="Store House"
         width={254}
         height={104}
-        className="block h-auto w-full max-w-none"
+        className="block h-auto max-h-12 w-full max-w-none object-contain"
         loading="eager"
       />
     </Link>
@@ -110,54 +110,57 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 md:h-[92px] md:gap-9">
-          <Logo />
-          <nav aria-label="Principal" className="hidden flex-1 items-center gap-1 md:flex">
-            {nav.map((n) => "search" in n ? (
-              <Link key={n.label} to="/catalogo" search={n.search} className={`${linkBase} text-foreground/70 hover:text-foreground`} activeProps={{ className: `${linkBase} text-foreground after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-brand` }}>
-                {n.label}
+      <header className="sticky top-0 z-30 shadow-sm">
+        <div className="bg-[#292929] text-white">
+          <div className="mx-auto flex min-h-[76px] max-w-7xl items-center gap-5 px-4 py-3 sm:px-6 lg:gap-8">
+            <Logo />
+            <form action="/catalogo" method="get" className="hidden min-w-0 max-w-[520px] flex-1 md:flex">
+              <label className="flex h-11 w-full items-center rounded-lg border border-[#d6e36a] bg-white px-4 text-slate-700 shadow-inner focus-within:ring-2 focus-within:ring-[#d6e36a]">
+                <input name="q" type="search" placeholder="Digite o que você procura" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400" />
+                <button type="submit" aria-label="Buscar produtos" className="ml-2 grid size-8 shrink-0 place-items-center rounded-md text-slate-700 transition hover:bg-slate-100"><Search className="size-5" /></button>
+              </label>
+            </form>
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-5">
+              <Link to={accountTo} className="flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6e36a]" title={account.user ? "Acessar minha conta" : "Entrar"}>
+                <span className="grid size-9 place-items-center rounded-full border border-white/80 text-[#d6e36a]">{accountIcon}</span>
+                <span className="hidden max-w-[105px] truncate sm:inline">{accountLabel}</span>
               </Link>
-            ) : (
-              <Link key={n.label} to={n.to} className={`${linkBase} text-foreground/70 hover:text-foreground`} activeProps={{ className: `${linkBase} text-foreground after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:rounded-full after:bg-brand` }}>
-                {n.label}
+              <Link to="/favoritos" className="hidden size-10 place-items-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-[#d6e36a] sm:grid" aria-label="Meus favoritos"><Heart className="size-5" /></Link>
+              {account.user && !account.loading && <button type="button" onClick={() => void signOut()} className="hidden h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 lg:inline-flex" aria-label="Sair da conta"><LogOut className="size-4" /> Sair</button>}
+              <Link to="/carrinho" className="relative flex h-11 items-center gap-2 rounded-lg px-2 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6e36a]" aria-label={count > 0 ? `Carrinho, ${count} ${count === 1 ? "item" : "itens"}` : "Carrinho"}>
+                <span className="relative"><ShoppingBag className="size-6" strokeWidth={1.8} /><span className="absolute -right-2 -top-2 grid min-w-5 place-items-center rounded-full bg-[#d6e329] px-1 text-[10px] font-extrabold leading-5 text-[#222]">{count}</span></span>
+                <span className="hidden text-left sm:block"><span className="block text-sm font-semibold leading-4">Carrinho</span><span className="text-[11px] text-white/60">Suas compras</span></span>
               </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Link to="/catalogo" className="grid size-10 place-items-center rounded-md text-foreground transition hover:bg-secondary hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand md:hidden" aria-label="Buscar produtos" title="Buscar produtos">
-              <Search className="size-5" strokeWidth={1.8} />
-            </Link>
-            <Link to="/favoritos" className="relative grid size-10 place-items-center rounded-md text-foreground transition hover:bg-secondary hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Meus favoritos" title="Meus favoritos">
-              <Heart className="size-5" strokeWidth={1.8} />
-            </Link>
-            <Link to={accountTo} className="group hidden h-9 items-center gap-2 rounded-md px-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:inline-flex" title={account.user ? "Acessar minha conta" : "Entrar"}>
-              {accountIcon} <span className="max-w-[110px] truncate">{accountLabel}</span>
-            </Link>
-            {account.user && !account.loading && <button type="button" onClick={() => void signOut()} className="hidden h-10 items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold text-foreground transition hover:bg-secondary sm:inline-flex" aria-label="Sair da conta"><LogOut className="size-4" /><span className="hidden lg:inline">Sair</span></button>}
-            <Link to="/carrinho" className="relative grid size-10 place-items-center rounded-md text-foreground transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label={count > 0 ? `Carrinho, ${count} ${count === 1 ? "item" : "itens"}` : "Carrinho"}>
-              <ShoppingBag className="size-5" strokeWidth={1.75} />
-              {count > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-[18px] text-brand-foreground ring-2 ring-background">{count}</span>
-              )}
-            </Link>
-            <button type="button" className="grid size-10 place-items-center rounded-md border border-border text-foreground transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="menu-mobile">
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
+              <button type="button" className="grid size-10 place-items-center rounded-lg border border-white/25 text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d6e36a] md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="menu-mobile">{open ? <X className="size-5" /> : <Menu className="size-5" />}</button>
+            </div>
+          </div>
+          <div className="border-t border-white/10 bg-[#333333]">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+              <Link to="/catalogo" className="hidden h-11 items-center gap-2 text-xs font-semibold text-white/90 transition hover:text-[#d6e36a] md:flex"><Menu className="size-4" /> Departamentos</Link>
+              <nav aria-label="Principal" className="hidden min-h-11 flex-1 items-center justify-end gap-1 md:flex">
+                {nav.map((n) => "search" in n ? (
+                  <Link key={n.label} to="/catalogo" search={n.search} className="rounded-md px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10 hover:text-[#d6e36a]" activeProps={{ className: "rounded-md bg-white/10 px-3 py-2 text-xs font-semibold text-[#d6e36a]" }}>{n.label}</Link>
+                ) : (
+                  <Link key={n.label} to={n.to} className="rounded-md px-3 py-2 text-xs font-semibold text-white/90 transition hover:bg-white/10 hover:text-[#d6e36a]" activeProps={{ className: "rounded-md bg-white/10 px-3 py-2 text-xs font-semibold text-[#d6e36a]" }}>{n.label}</Link>
+                ))}
+              </nav>
+              <form action="/catalogo" method="get" className="flex min-w-0 flex-1 py-2 md:hidden">
+                <input name="q" type="search" placeholder="Buscar produto" className="h-9 min-w-0 flex-1 rounded-lg border border-white/15 bg-white px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400" />
+                <button type="submit" aria-label="Buscar" className="ml-2 grid size-9 place-items-center rounded-lg bg-[#d6e329] text-[#222]"><Search className="size-4" /></button>
+              </form>
+            </div>
           </div>
         </div>
         {open && (
-          <nav id="menu-mobile" aria-label="Principal" className="border-t border-border bg-background px-4 pb-5 pt-2 md:hidden">
+          <nav id="menu-mobile" aria-label="Principal" className="border-t border-white/10 bg-[#292929] px-4 pb-5 pt-2 text-white md:hidden">
             {nav.map((n) => "search" in n ? (
-              <Link key={n.label} to="/catalogo" search={n.search} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-md px-3 text-base font-semibold text-foreground/80 hover:bg-secondary" activeProps={{ className: "flex min-h-12 items-center rounded-md border-l-2 border-brand bg-secondary px-3 text-base font-semibold text-foreground" }}>{n.label}</Link>
+              <Link key={n.label} to="/catalogo" search={n.search} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-md px-3 text-base font-semibold text-white/85 hover:bg-white/10" activeProps={{ className: "flex min-h-12 items-center rounded-md border-l-2 border-[#d6e329] bg-white/10 px-3 text-base font-semibold text-white" }}>{n.label}</Link>
             ) : (
-              <Link key={n.label} to={n.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-md px-3 text-base font-semibold text-foreground/80 hover:bg-secondary" activeProps={{ className: "flex min-h-12 items-center rounded-md border-l-2 border-brand bg-secondary px-3 text-base font-semibold text-foreground" }}>{n.label}</Link>
+              <Link key={n.label} to={n.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-md px-3 text-base font-semibold text-white/85 hover:bg-white/10" activeProps={{ className: "flex min-h-12 items-center rounded-md border-l-2 border-[#d6e329] bg-white/10 px-3 text-base font-semibold text-white" }}>{n.label}</Link>
             ))}
-            <Link to="/favoritos" onClick={() => setOpen(false)} className="flex h-12 items-center gap-3 px-3 text-base font-medium text-foreground/80 hover:text-brand"><Heart className="size-4" /> Meus favoritos</Link>
-            <Link to={accountTo} onClick={() => setOpen(false)} className="mt-1 flex h-12 items-center gap-3 border-y border-border px-3 text-base font-medium text-foreground/80 transition-colors hover:text-brand">
-              {accountIcon} {accountLabel}
-            </Link>
-            {account.user && !account.loading && <button type="button" onClick={() => void signOut()} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md border border-border text-base font-semibold" aria-label="Sair da conta"><LogOut className="size-4" /> Sair da conta</button>}
+            <Link to="/favoritos" onClick={() => setOpen(false)} className="flex h-12 items-center gap-3 px-3 text-base font-medium text-white/85 hover:text-[#d6e329]"><Heart className="size-4" /> Meus favoritos</Link>
+            <Link to={accountTo} onClick={() => setOpen(false)} className="mt-1 flex h-12 items-center gap-3 border-y border-white/10 px-3 text-base font-medium text-white/85">{accountIcon} {accountLabel}</Link>
+            {account.user && !account.loading && <button type="button" onClick={() => void signOut()} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md border border-white/20 text-base font-semibold" aria-label="Sair da conta"><LogOut className="size-4" /> Sair da conta</button>}
           </nav>
         )}
       </header>
