@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownRight,
@@ -10,7 +10,6 @@ import {
   Cable,
   Headphones,
   Lightbulb,
-  Search,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -28,10 +27,10 @@ import { categoriesOf } from "@/services/catalog";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "MCI Comercial | Tecnologia profissional para quem produz" },
-      { name: "description", content: "Explore equipamentos profissionais de áudio, vídeo e iluminação. Soluções MCI para clientes, revendedores e parceiros." },
-      { property: "og:title", content: "MCI Comercial | Tecnologia profissional" },
-      { property: "og:description", content: "Equipamentos profissionais e soluções para clientes e parceiros MCI." },
+      { title: "MultiSet Store | Equipamentos profissionais para sua produção" },
+      { name: "description", content: "Explore equipamentos profissionais de áudio, vídeo e iluminação na MultiSet Store." },
+      { property: "og:title", content: "MultiSet Store | Equipamentos profissionais" },
+      { property: "og:description", content: "Equipamentos profissionais de áudio, vídeo e iluminação para sua produção." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -44,7 +43,6 @@ const categoryIcons = [Camera, AudioLines, Lightbulb, Package, Cable, Headphones
 type HeroSlide = { id: string; eyebrow: string; title: string; description: string | null; image_url: string; mobile_image_url: string | null; button_label: string; button_url: string; open_in_new_tab: boolean; sort_order: number; is_mini_banner: boolean; is_active: boolean; audience?: BannerAudience };
 
 function Index() {
-  const [term, setTerm] = useState("");
   const [slideIndex, setSlideIndex] = useState(0);
   // A chave inclui a conta: ao entrar como revendedor (ou sair), os banners visíveis mudam.
   const [viewerId, setViewerId] = useState<string | null>(null);
@@ -56,16 +54,12 @@ function Index() {
   const activeSlide = slides.length ? slides[Math.min(slideIndex, slides.length - 1)] : undefined;
   useEffect(() => { setSlideIndex(0); }, [slides.length]);
   useEffect(() => { if (slides.length < 2) return; const timer = window.setInterval(() => setSlideIndex((index) => (index + 1) % slides.length), 6000); return () => window.clearInterval(timer); }, [slides.length]);
-  const navigate = useNavigate();
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: catalogService.list });
   const products = catalog.data && !catalog.data.isDemo ? catalog.data.products : [];
   const categories = categoriesOf(products);
   const featured = products.slice(0, 8);
 
-  const searchCatalog = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    void navigate({ to: "/catalogo", search: { q: term.trim() || undefined } });
-  };
+
 
   return (
     <SiteShell>
@@ -82,14 +76,10 @@ function Index() {
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-4 sm:pb-7 sm:pt-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e95b19]">Explore a Store House</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e95b19]">Explore a MultiSet</p>
               <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#171a1f] sm:text-2xl">Equipamentos profissionais para sua produção</h1>
             </div>
-            <form onSubmit={searchCatalog} className="flex h-11 w-full max-w-md items-center rounded-lg border border-slate-200 bg-[#f7f8f9] px-3 transition focus-within:border-[#ff681f] focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-100">
-              <Search className="size-4 shrink-0 text-slate-500" />
-              <input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Buscar produto, marca ou modelo" aria-label="Buscar produtos" className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-500" />
-              <button type="submit" className="rounded-md bg-[#ff681f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#e95712]">Buscar</button>
-            </form>
+
           </div>
           <nav aria-label="Departamentos" className="mb-4 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
             {categories.slice(0,6).map((category) => <Link key={category} to="/catalogo" search={{categoria:category}} className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#ff681f] hover:bg-orange-50 hover:text-[#c94b12]">{category}</Link>)}
