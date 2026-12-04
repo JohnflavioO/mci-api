@@ -17,14 +17,14 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
     <Link
       to="/"
       className="group inline-flex w-[118px] min-w-[118px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[150px] md:min-w-[150px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      aria-label="Store House — início"
+      aria-label="MultiSet Store — início"
     >
       <img
         src="/logo_MultiSet_Store.png"
-        alt="Store House"
+        alt="MultiSet Store"
         width={254}
         height={104}
-        className="block h-auto max-h-12 w-full max-w-none object-contain"
+        className="block h-auto max-h-14 w-full max-w-none object-contain"
         loading="eager"
       />
     </Link>
