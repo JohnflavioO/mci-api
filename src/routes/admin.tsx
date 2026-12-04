@@ -6,9 +6,9 @@ import { AdminGate } from "@/components/portal/AdminGate";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Central Administrativa | MCI Comercial" },
+      { title: "Central Administrativa | MultiSet Store" },
       { name: "description", content: "Central Administrativa da plataforma comercial MCI." },
-      { property: "og:title", content: "Central Administrativa | MCI Comercial" },
+      { property: "og:title", content: "Central Administrativa | MultiSet Store" },
       { property: "og:description", content: "Central Administrativa da plataforma comercial MCI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
