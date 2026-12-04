@@ -32,7 +32,7 @@ function MyPoints() {
         <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">Clube de fidelidade</p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">MultiSet Store <span className="text-orange-400">Pontos</span></h1>
+            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">MultiSet <span className="text-orange-400">Pontos</span></h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Compre, acumule pontos e aproveite os benefícios do nosso programa de fidelidade. Seu saldo pode virar descontos nas próximas compras, conforme as regras do clube.</p>
             <Link to="/" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-orange-500 px-5 font-semibold text-black hover:bg-orange-400">Explorar produtos <ArrowRight className="size-4" /></Link>
           </div>
