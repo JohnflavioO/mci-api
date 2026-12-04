@@ -26,7 +26,7 @@ const emptyCompanyProfile: CompanyProfile = {
   municipal_registration: "", tax_regime: "", address_postal_code: "", address_street: "",
   address_number: "", address_complement: "", address_district: "", address_city: "",
   address_state: "", address_country: "Brasil", phone: "", institutional_email: "",
-  website: "", store_name: "MCI Xpress", store_support_email: "", store_support_phone: "",
+  website: "", store_name: "MultiSet Store", store_support_email: "", store_support_phone: "",
   store_footer_text: "",
 };
 const companyFields = Object.keys(emptyCompanyProfile).filter((key) => key !== "id") as (keyof CompanyProfile)[];
@@ -40,7 +40,7 @@ function Field({ label, value, onChange, placeholder, type = "text", required = 
 }
 
 export const Route = createFileRoute("/admin/configuracoes")({
-  head: () => ({ meta: [{ title: "Configurações | MCI Xpress" }] }),
+  head: () => ({ meta: [{ title: "Configurações | MultiSet Store" }] }),
   component: StockSettingsPage,
 });
 
@@ -235,7 +235,7 @@ function StockSettingsPage() {
             <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
               <div className="flex items-start gap-3 border-b p-5 sm:p-6"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Store className="size-5" /></span><div><h4 className="text-lg font-semibold">Identidade e atendimento da loja</h4><p className="mt-1 text-sm text-muted-foreground">Nome público, contatos institucionais e informações do rodapé.</p></div></div>
               <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
-                <Field label="Nome da loja" value={company.store_name} onChange={(v) => setCompany({...company,store_name:v})} placeholder="MCI Xpress" required />
+                <Field label="Nome da loja" value={company.store_name} onChange={(v) => setCompany({...company,store_name:v})} placeholder="MultiSet Store" required />
                 <Field label="Site oficial" value={company.website} onChange={(v) => setCompany({...company,website:v})} placeholder="https://..." type="url" />
                 <Field label="Telefone institucional" value={company.phone} onChange={(v) => setCompany({...company,phone:v})} placeholder="(00) 00000-0000" type="tel" />
                 <Field label="E-mail institucional" value={company.institutional_email} onChange={(v) => setCompany({...company,institutional_email:v})} placeholder="empresa@dominio.com.br" type="email" />
