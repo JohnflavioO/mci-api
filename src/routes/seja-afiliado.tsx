@@ -8,10 +8,10 @@ import { SiteShell } from "@/components/shop/SiteShell";
 export const Route = createFileRoute("/seja-afiliado")({
   head: () => ({
     meta: [
-      { title: "Seja um Afiliado | MCI Xpress" },
-      { name: "description", content: "Conheça o programa de afiliados MCI Xpress, cadastre-se e acompanhe suas indicações." },
-      { property: "og:title", content: "Programa de Afiliados | MCI Xpress" },
-      { property: "og:description", content: "Indique soluções profissionais e acompanhe suas comissões no portal MCI Xpress." },
+      { title: "Seja um Afiliado | MultiSet Store" },
+      { name: "description", content: "Conheça o programa de afiliados MultiSet Store, cadastre-se e acompanhe suas indicações." },
+      { property: "og:title", content: "Programa de Afiliados | MultiSet Store" },
+      { property: "og:description", content: "Indique soluções profissionais e acompanhe suas comissões no portal MultiSet Store." },
     ],
   }),
   component: AffiliateLanding,
@@ -38,7 +38,7 @@ function AffiliateLanding() {
               Transforme suas indicações em <span className="text-[#ff762f]">oportunidades.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-white/65 sm:text-lg">
-              Faça parte da rede de parceiros MCI Xpress. Compartilhe produtos e soluções profissionais, acompanhe as vendas atribuídas às suas indicações e consulte suas comissões em um só lugar.
+              Faça parte da rede de parceiros MultiSet Store. Compartilhe produtos e soluções profissionais, acompanhe as vendas atribuídas às suas indicações e consulte suas comissões em um só lugar.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to="/cadastro" search={{ tipo: "afiliado" }} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#ff681f] px-5 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:bg-[#e95712]">
