@@ -77,7 +77,7 @@ async function fetchProduct(slug: string) {
   return current;
 }
 
-const SITE_NAME = "Store House";
+const SITE_NAME = "MultiSet Store";
 const plainText = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
 /** Corta no limite sem quebrar palavra ao meio. */
 const clip = (value: string, max: number) => {
@@ -219,7 +219,7 @@ function ProductPage() {
     },
   });
   const isApprovedReseller = rp.data != null;
-  // Store House Pontos: selo "Ganhe X pontos" para cliente final (revendedor não participa).
+  // Programa de pontos: selo "Ganhe X pontos" para cliente final (revendedor não participa).
   const loyaltySettings = useLoyalty().data?.settings;
   const loyaltyEarn = !isApprovedReseller && rp.fetchStatus !== "fetching" && loyaltySettings?.enabled && q.data?.product?.customerPrice != null
     ? pointsForAmount(Number(q.data?.product?.customerPrice) * purchaseQty, loyaltySettings.points_per_real)
