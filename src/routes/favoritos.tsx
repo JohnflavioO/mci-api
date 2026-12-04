@@ -7,7 +7,7 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { catalogService } from "@/services";
 
 export const Route = createFileRoute("/favoritos")({
-  head: () => ({ meta: [{ title: "Meus favoritos | Store House" }] }),
+  head: () => ({ meta: [{ title: "Meus favoritos | MultiSet Store" }] }),
   component: FavoritesPage,
 });
 
