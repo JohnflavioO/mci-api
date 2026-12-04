@@ -6,9 +6,9 @@ import { RoleGate } from "@/components/portal/RoleGate";
 export const Route = createFileRoute("/afiliado")({
   head: () => ({
     meta: [
-      { title: "Portal do Afiliado | MCI Comercial" },
+      { title: "Portal do Afiliado | MultiSet Store" },
       { name: "description", content: "Portal do Afiliado da plataforma comercial MCI." },
-      { property: "og:title", content: "Portal do Afiliado | MCI Comercial" },
+      { property: "og:title", content: "Portal do Afiliado | MultiSet Store" },
       { property: "og:description", content: "Portal do Afiliado da plataforma comercial MCI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -14,9 +14,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/admin/produtos")({
   head: () => ({
     meta: [
-      { title: "Produtos | MCI Xpress" },
+      { title: "Produtos | MultiSet Store" },
       { name: "description", content: "Gestão de produtos da Central Administrativa MCI." },
-      { property: "og:title", content: "Produtos | MCI Xpress" },
+      { property: "og:title", content: "Produtos | MultiSet Store" },
       { property: "og:description", content: "Gestão de produtos da Central Administrativa MCI." },
     ],
   }),

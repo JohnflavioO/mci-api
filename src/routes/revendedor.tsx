@@ -6,9 +6,9 @@ import { ResellerGate } from "@/components/portal/ResellerGate";
 export const Route = createFileRoute("/revendedor")({
   head: () => ({
     meta: [
-      { title: "Portal do Revendedor | MCI Comercial" },
+      { title: "Portal do Revendedor | MultiSet Store" },
       { name: "description", content: "Portal do Revendedor da plataforma comercial MCI." },
-      { property: "og:title", content: "Portal do Revendedor | MCI Comercial" },
+      { property: "og:title", content: "Portal do Revendedor | MultiSet Store" },
       { property: "og:description", content: "Portal do Revendedor da plataforma comercial MCI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

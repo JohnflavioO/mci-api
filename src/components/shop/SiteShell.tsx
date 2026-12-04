@@ -16,7 +16,7 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <Link
       to="/"
-      className="group inline-flex w-[118px] min-w-[118px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[150px] md:min-w-[150px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className="group inline-flex w-[140px] min-w-[140px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[185px] md:min-w-[185px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       aria-label="MultiSet Store — início"
     >
       <img
@@ -233,7 +233,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <Link to="/catalogo" className="mt-4 block text-graphite-muted transition hover:text-brand">Catálogo de produtos</Link>
             <Link to="/carrinho" className="mt-2.5 block text-graphite-muted transition hover:text-brand">Meu carrinho</Link>
             <Link to="/meus-pedidos" className="mt-2.5 block text-graphite-muted transition hover:text-brand">Meus pedidos</Link>
-            <Link to="/meus-pontos" className="mt-2.5 block text-graphite-muted transition hover:text-brand">Store House Pontos</Link>
+            <Link to="/meus-pontos" className="mt-2.5 block text-graphite-muted transition hover:text-brand">Programa de pontos</Link>
           </div>
           <div className="text-sm">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-graphite-foreground">Seja parceiro</p>
@@ -244,7 +244,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         <div className="border-t border-graphite-foreground/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-graphite-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span>© {new Date().getFullYear()} Store House. Todos os direitos reservados.</span>
+            <span>© {new Date().getFullYear()} MultiSet Store. Todos os direitos reservados.</span>
             <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5" /> Conexão via HTTPS</span>
           </div>
         </div>

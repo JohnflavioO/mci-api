@@ -9,7 +9,7 @@ export const Route = createFileRoute("/meus-pontos")({
   head: () => ({
     meta: [
       { title: `Meus pontos | ${LOYALTY_NAME}` },
-      { name: "description", content: "Acompanhe seu saldo do Store House Pontos e use como desconto nas próximas compras." },
+      { name: "description", content: "Acompanhe seu saldo do MultiSet Pontos e use como desconto nas próximas compras." },
     ],
   }),
   component: MyPoints,
@@ -32,7 +32,7 @@ function MyPoints() {
         <div className="relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">Clube de fidelidade</p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Store House <span className="text-orange-400">Pontos</span></h1>
+            <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">MultiSet <span className="text-orange-400">Pontos</span></h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Compre, acumule pontos e aproveite os benefícios do nosso programa de fidelidade. Seu saldo pode virar descontos nas próximas compras, conforme as regras do clube.</p>
             <Link to="/" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-orange-500 px-5 font-semibold text-black hover:bg-orange-400">Explorar produtos <ArrowRight className="size-4" /></Link>
           </div>
@@ -68,7 +68,7 @@ function MyPoints() {
       {query.isPending ? <div className="mt-8 rounded-xl border bg-card p-8 text-sm text-muted-foreground">Carregando seus pontos…</div>
         : query.isError ? <div className="mt-8"><ErrorState message={query.error.message} onRetry={() => void query.refetch()} /></div>
         : !d?.signedIn ? <div className="mt-8 rounded-xl border bg-card p-8 text-center"><Coins className="mx-auto size-8 text-brand" /><h2 className="mt-3 font-semibold">Entre para ver seus pontos</h2><p className="mt-1 text-sm text-muted-foreground">Seus pontos ficam na sua conta.</p><Link to="/entrar" className="mt-4 inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-brand-foreground">Entrar</Link></div>
-        : !d.eligible ? <div className="mt-8 rounded-xl border bg-card p-8 text-sm text-muted-foreground">{s?.enabled === false ? "O Store House Pontos está pausado no momento. Seu saldo continua guardado." : "Atualmente, o clube atende clientes finais. A participação de revendedores está em preparação."}</div>
+        : !d.eligible ? <div className="mt-8 rounded-xl border bg-card p-8 text-sm text-muted-foreground">{s?.enabled === false ? "O MultiSet Pontos está pausado no momento. Seu saldo continua guardado." : "Atualmente, o clube atende clientes finais. A participação de revendedores está em preparação."}</div>
         : <>
           <section className="mt-8 grid gap-3 sm:grid-cols-3">
             <article className="rounded-xl border border-orange-200 bg-orange-50/60 p-5">

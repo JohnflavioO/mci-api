@@ -14,7 +14,7 @@ function Frame({ children }: { children: ReactNode }) {
       <section className="rounded-t-xl bg-graphite p-8 text-graphite-foreground sm:p-10 lg:rounded-l-xl lg:rounded-tr-none lg:p-12">
         <p className="text-xs font-bold uppercase tracking-[0.24em] text-brand">Portal do Revendedor</p>
         <h1 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">Condições profissionais para quem revende audiovisual.</h1>
-        <p className="mt-4 max-w-md text-sm leading-6 text-graphite-muted">Acesse preços de revenda, acompanhe pedidos e conte com a equipe MCI Xpress para crescer com equipamentos profissionais.</p>
+        <p className="mt-4 max-w-md text-sm leading-6 text-graphite-muted">Acesse preços de revenda, acompanhe pedidos e conte com a equipe MultiSet Store para crescer com equipamentos profissionais.</p>
         <ul className="mt-8 space-y-3 border-t border-graphite-foreground/10 pt-6 text-sm">
           {benefits.map((b) => <li key={b} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-brand" />{b}</li>)}
         </ul>

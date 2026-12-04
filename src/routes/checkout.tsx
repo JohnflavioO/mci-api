@@ -21,9 +21,9 @@ import { trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, type Ana
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout | MCI Comercial" },
+      { title: "Checkout | MultiSet Store" },
       { name: "description", content: "Informe entrega e pagamento para finalizar seu pedido MCI." },
-      { property: "og:title", content: "Checkout | MCI Comercial" },
+      { property: "og:title", content: "Checkout | MultiSet Store" },
       { property: "og:description", content: "Informe entrega e pagamento para finalizar seu pedido MCI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -92,7 +92,7 @@ function Checkout() {
   // é criado com o preço de revenda, então o resumo usa a mesma estimativa exibida no carrinho.
   const summarySubtotal = productsSubtotal === null ? null : pricing.isReseller && pricing.subtotal != null ? pricing.subtotal : productsSubtotal;
   const [idempotencyKey] = useState(() => crypto.randomUUID());
-  // Store House Pontos (só cliente final): o servidor recalcula e aplica; aqui é a prévia do desconto.
+  // Programa de pontos (só cliente final): o servidor recalcula e aplica; aqui é a prévia do desconto.
   const [usePoints, setUsePoints] = useState(false);
   const loyalty = useLoyalty(pricing.isReseller ? null : (summarySubtotal ?? pricing.subtotal));
   const loyaltyQuote = !pricing.isReseller && loyalty.data?.eligible && (loyalty.data.redeem?.maxPoints ?? 0) > 0 ? loyalty.data.redeem! : null;
@@ -158,7 +158,7 @@ function Checkout() {
         <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
         <div className="mb-7 rounded-2xl bg-gradient-to-r from-[#171a1f] to-[#30343b] px-6 py-6 text-white shadow-lg sm:flex sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff8a50]">Store House · Compra segura</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff8a50]">MultiSet Store · Compra segura</p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Finalizar sua compra</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-white/70">Falta pouco! Confirme seus dados, escolha como receber e revise o valor antes de pagar.</p>
           </div>
@@ -304,7 +304,7 @@ function Checkout() {
             </section>}
             <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-5 shadow-sm sm:p-6">
               <h2 className="font-display font-semibold">Pagamento protegido pela InfinitePay</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Você concluirá o pagamento no ambiente oficial da InfinitePay, com Pix ou cartão. Os dados do pedido ficam registrados no Store House.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Você concluirá o pagamento no ambiente oficial da InfinitePay, com Pix ou cartão. Os dados do pedido ficam registrados na MultiSet Store.</p>
             </section>
             <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:rounded-2xl sm:border sm:px-5">
               <div className="text-sm">

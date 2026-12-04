@@ -68,13 +68,13 @@ export function PortalLayout({ title, base, sections }: { title: string; base: "
     <div className="flex min-h-screen flex-col bg-secondary md:flex-row">
       <aside className={`flex flex-col bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto transition-[width] ${collapsed ? "md:w-[72px]" : "md:w-64"}`}>
         <div className="flex h-24 items-center justify-between gap-2 border-b border-sidebar-border px-7">
-          <Link to="/" className="flex min-w-0 items-center gap-3 px-1 py-2" aria-label="Store House — início" title="Store House">
+          <Link to="/" className="flex min-w-0 items-center gap-3 px-1 py-2" aria-label="MultiSet Store — início" title="MultiSet Store">
             <img
-              src="/store-house-logo-dark.png"
-              alt="Store House"
+              src="/logo_MultiSet_Store.png"
+              alt="MultiSet Store"
               width={254}
               height={104}
-              className={collapsed ? "h-auto w-10 shrink-0 object-contain" : "h-auto w-[148px] min-w-0 object-contain"}
+              className={collapsed ? "h-auto w-10 shrink-0 object-contain" : "h-auto w-[165px] min-w-0 object-contain"}
               loading="eager"
             />
           </Link>

@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 export const Route = createFileRoute("/admin/pedidos")({
   head: () => ({
     meta: [
-      { title: "Pedidos | MCI Xpress" },
+      { title: "Pedidos | MultiSet Store" },
       { name: "description", content: "Acompanhe e gerencie os pedidos da operação comercial MCI." },
     ],
   }),

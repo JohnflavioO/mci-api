@@ -19,9 +19,9 @@ export const Route = createFileRoute("/cadastro")({
   }),
   head: () => ({
     meta: [
-      { title: "Cadastro | MCI Comercial" },
+      { title: "Cadastro | MultiSet Store" },
       { name: "description", content: "Crie sua conta como cliente, revendedor ou afiliado da MCI." },
-      { property: "og:title", content: "Cadastro | MCI Comercial" },
+      { property: "og:title", content: "Cadastro | MultiSet Store" },
       { property: "og:description", content: "Crie sua conta como cliente, revendedor ou afiliado da MCI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
