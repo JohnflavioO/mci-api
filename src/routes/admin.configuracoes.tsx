@@ -194,7 +194,7 @@ function StockSettingsPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Institucional</p>
             <h3 id="company-settings-heading" className="mt-1 text-xl font-bold">Empresa e loja</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Dados oficiais da empresa responsável pelo MCI Xpress e informações de contato da loja.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Dados oficiais da empresa responsável pela MultiSet Store e informações de contato da loja.</p>
           </div>
           <span className="inline-flex w-fit items-center gap-2 rounded-full border bg-card px-3 py-2 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-primary" /> Somente Super Admin</span>
         </div>
