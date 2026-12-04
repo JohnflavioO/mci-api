@@ -22,9 +22,9 @@ import {
 export const Route = createFileRoute("/admin/importar")({
   head: () => ({
     meta: [
-      { title: "Importar produto por link | MCI Comercial" },
+      { title: "Importar produto por link | MultiSet Store" },
       { name: "description", content: "Importe um produto da loja mci.tv para a nova plataforma, com revisão antes de publicar." },
-      { property: "og:title", content: "Importar produto por link | MCI Comercial" },
+      { property: "og:title", content: "Importar produto por link | MultiSet Store" },
       { property: "og:description", content: "Importe um produto da loja mci.tv com revisão antes de publicar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
