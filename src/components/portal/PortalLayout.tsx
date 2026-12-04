@@ -74,7 +74,7 @@ export function PortalLayout({ title, base, sections }: { title: string; base: "
               alt="MultiSet Store"
               width={254}
               height={104}
-              className={collapsed ? "h-auto w-10 shrink-0 object-contain" : "h-auto w-[148px] min-w-0 object-contain"}
+              className={collapsed ? "h-auto w-10 shrink-0 object-contain" : "h-auto w-[165px] min-w-0 object-contain"}
               loading="eager"
             />
           </Link>
