@@ -219,7 +219,7 @@ function TransactionsTab({ settings }: { settings: LoyaltySettings }) {
     const csv = toCsv(["Data", "Cliente", "Tipo", "Pontos", "Valor (R$)", "Pedido", "Descrição", "Libera em", "Vence em", "Lançado por"],
       rows.map((e) => [dateTime(e.created_at), e.customer ?? "", LEDGER_LABEL[e.kind] ?? e.kind, e.points, discountForPoints(Math.abs(e.points), settings.real_per_100_points) * Math.sign(e.points), orderCode(e.order_id), e.description, date(e.available_at), date(e.expires_at), e.by_admin ?? ""]));
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a"); a.href = url; a.download = `store-house-pontos-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+    const a = document.createElement("a"); a.href = url; a.download = `multiset-pontos-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
   };
   return <section className="overflow-hidden rounded-xl border bg-card">
     <div className="flex flex-col gap-3 border-b p-5 lg:flex-row lg:items-center">
