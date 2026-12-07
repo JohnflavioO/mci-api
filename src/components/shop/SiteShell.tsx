@@ -17,13 +17,13 @@ export function Logo({ inverted = false }: { inverted?: boolean }) {
     <Link
       to="/"
       className="group inline-flex w-[140px] min-w-[140px] shrink-0 items-center justify-start rounded-md py-1 pr-1 md:w-[185px] md:min-w-[185px] md:py-2 md:pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      aria-label="MultiSet Store — início"
+      aria-label="Cinee — início"
     >
       <img
-        src="/logo_MultiSet_Store.png"
-        alt="MultiSet Store"
-        width={254}
-        height={104}
+        src="/cinee-logo-branca.png"
+        alt="Cinee"
+        width={263}
+        height={81}
         className="block h-auto max-h-14 w-full max-w-none object-contain"
         loading="eager"
       />
@@ -244,7 +244,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         <div className="border-t border-graphite-foreground/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-graphite-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span>© {new Date().getFullYear()} MultiSet Store. Todos os direitos reservados.</span>
+            <span>© {new Date().getFullYear()} Cinee. Todos os direitos reservados.</span>
             <span className="inline-flex items-center gap-2"><ShieldCheck className="size-3.5" /> Conexão via HTTPS</span>
           </div>
         </div>

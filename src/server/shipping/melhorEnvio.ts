@@ -13,7 +13,7 @@ export function melhorEnvioConfig() {
     baseUrl: process.env["MELHOR_ENVIO_ENVIRONMENT"] === "sandbox"
       ? "https://sandbox.melhorenvio.com.br"
       : "https://melhorenvio.com.br",
-    userAgent: "STORE HOUSE (mcisc@mcistore.com.br)",
+    userAgent: "CINEE (mcisc@mcistore.com.br)",
   };
 }
 

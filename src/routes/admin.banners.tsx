@@ -11,7 +11,7 @@ import { BannerImageField, type BannerImageKind } from "@/components/portal/Bann
 import { BANNER_AUDIENCE_LABEL, isMissingAudienceColumn, type BannerAudience } from "@/lib/homeBanners";
 
 export const Route = createFileRoute("/admin/banners")({
-  head: () => ({ meta: [{ title: "Banners da home | MultiSet" }] }),
+  head: () => ({ meta: [{ title: "Banners da home | Cinee" }] }),
   component: () => <AdminGate><HomepageBannersPage /></AdminGate>,
 });
 
@@ -24,7 +24,7 @@ type Slide = {
 };
 type SlideDraft = Omit<Slide, "id">;
 const emptySlide = (): SlideDraft => ({
-  eyebrow: "MultiSet", title: "", description: "", image_url: "",
+  eyebrow: "Cinee", title: "", description: "", image_url: "",
   mobile_image_url: "", button_label: "Ver produtos", button_url: "/catalogo", open_in_new_tab: false,
   sort_order: 0, is_active: false, is_mini_banner: false, audience: "todos",
 });
@@ -145,7 +145,7 @@ function HomepageBannersPage() {
   const field = "mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring";
 
   return <div className="mx-auto max-w-5xl space-y-6">
-    <header><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vitrine da loja</p><h2 className="mt-1 text-2xl font-bold">Banners da página inicial</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Gerencie a vitrine principal da MultiSet Store. O banner desktop ocupa toda a largura da área comercial; cadastre também uma arte mobile para controlar o enquadramento em celulares. Use imagens de produtos, marcas e campanhas autorizadas. As imagens devem usar HTTPS.</p></header>
+    <header><p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Vitrine da loja</p><h2 className="mt-1 text-2xl font-bold">Banners da página inicial</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Gerencie a vitrine principal da Cinee. O banner desktop ocupa toda a largura da área comercial; cadastre também uma arte mobile para controlar o enquadramento em celulares. Use imagens de produtos, marcas e campanhas autorizadas. As imagens devem usar HTTPS.</p></header>
     <section className="rounded-xl border bg-card p-5 shadow-sm">
       <div className="mb-4 flex items-center gap-2"><ImagePlus className="size-5 text-brand"/><h3 className="font-semibold">{editingId ? "Editar banner" : "Adicionar banner"}</h3></div>
       <div className="grid gap-4 sm:grid-cols-2">

@@ -150,7 +150,7 @@ export function ProductComparison({ product }: Props) {
           <section role="dialog" aria-modal="true" aria-labelledby="comparison-title" className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-background p-4 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">MultiSet Store</p>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Cinee</p>
                 <h2 id="comparison-title" className="mt-1 text-xl font-bold sm:text-2xl">Comparar produtos</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Compare apenas as principais características técnicas.</p>
               </div>

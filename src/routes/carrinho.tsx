@@ -11,10 +11,10 @@ import { formatPrice } from "@/services/catalog";
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
     meta: [
-      { title: "Carrinho | MultiSet Store" },
-      { name: "description", content: "Revise os itens do seu carrinho no MultiSet Store." },
-      { property: "og:title", content: "Carrinho | MultiSet Store" },
-      { property: "og:description", content: "Revise os itens do seu carrinho no MultiSet Store." },
+      { title: "Carrinho | Cinee" },
+      { name: "description", content: "Revise os itens do seu carrinho na Cinee." },
+      { property: "og:title", content: "Carrinho | Cinee" },
+      { property: "og:description", content: "Revise os itens do seu carrinho na Cinee." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,7 +33,7 @@ function CartPage() {
         <header className="mb-6 flex items-center gap-3 sm:mb-8">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand"><ShoppingBag className="size-6" aria-hidden /></span>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">MultiSet Store</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-brand">Cinee</p>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Seu carrinho</h1>
             <p className="mt-1 text-sm text-muted-foreground">{count} {count === 1 ? "unidade selecionada" : "unidades selecionadas"}</p>
           </div>

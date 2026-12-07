@@ -217,7 +217,7 @@ export function StorefrontNotifications() {
           <div className="flex flex-wrap items-center gap-1.5"><p className="text-sm font-semibold leading-5 text-slate-900">{current.title}</p>{current.demo && <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-800">Demonstração</span>}</div>
           <p className="mt-1 text-xs leading-5 text-slate-600">{current.message}</p>
           {current.cta_url && current.cta_label && <a href={current.cta_url} onClick={click} target={current.cta_url.startsWith("https://") ? "_blank" : undefined} rel={current.cta_url.startsWith("https://") ? "noopener noreferrer" : undefined} className="mt-2 inline-flex items-center text-xs font-semibold text-orange-600 hover:text-orange-700">{current.cta_label}<span className="ml-1" aria-hidden="true">→</span></a>}
-          {!current.cta_url && <p className="mt-1.5 text-[10px] text-slate-400">{current.source === "sale" ? "Pedido com pagamento confirmado" : current.demo ? "Conteúdo ilustrativo" : "MultiSet Store"}</p>}
+          {!current.cta_url && <p className="mt-1.5 text-[10px] text-slate-400">{current.source === "sale" ? "Pedido com pagamento confirmado" : current.demo ? "Conteúdo ilustrativo" : "Cinee"}</p>}
         </div>
       </div>
       <div className="mt-3 h-0.5 overflow-hidden rounded-full bg-slate-100"><div key={current.id} className="h-full origin-left animate-[notification-progress_var(--notification-duration)_linear_forwards] bg-orange-500" style={{ "--notification-duration": `${current.interval_seconds}s` } as CSSProperties}/></div>

@@ -11,7 +11,7 @@ import { authService } from "@/services";
 export const Route = createFileRoute("/admin-login")({
   head: () => ({
     meta: [
-      { title: "Acesso administrativo | MultiSet Store" },
+      { title: "Acesso administrativo | Cinee" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

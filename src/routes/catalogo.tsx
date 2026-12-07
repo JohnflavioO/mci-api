@@ -17,9 +17,9 @@ export const Route = createFileRoute("/catalogo")({
   }),
   head: () => ({
     meta: [
-      { title: "Catálogo | MultiSet Store" },
+      { title: "Catálogo | Cinee" },
       { name: "description", content: "Pesquise e filtre os produtos da MCI por categoria e disponibilidade." },
-      { property: "og:title", content: "Catálogo | MultiSet Store" },
+      { property: "og:title", content: "Catálogo | Cinee" },
       { property: "og:description", content: "Pesquise e filtre os produtos da MCI por categoria e disponibilidade." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

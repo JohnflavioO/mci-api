@@ -218,7 +218,7 @@ export const orderService = {
     idempotencyKey: string,
     shipping: { provider: string; service: string; quote_token: string },
     pickupAuthorization: { name: string; cpf: string; plate: string } | null,
-    /** Store House Pontos a usar como desconto (o servidor valida saldo e limite). */
+    /** Cinee Pontos a usar como desconto (o servidor valida saldo e limite). */
     loyaltyPoints = 0,
   ): Promise<{ order_id: string; checkout_url: string; total: number }> => {
     const sb = getSupabase();
