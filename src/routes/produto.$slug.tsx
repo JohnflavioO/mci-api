@@ -77,7 +77,7 @@ async function fetchProduct(slug: string) {
   return current;
 }
 
-const SITE_NAME = "MultiSet Store";
+const SITE_NAME = "Cinee";
 const plainText = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
 /** Corta no limite sem quebrar palavra ao meio. */
 const clip = (value: string, max: number) => {

@@ -71,7 +71,7 @@ export const Route = createFileRoute("/api/admin/loyalty")({
         auth.admin.from("loyalty_settings").select("*").eq("id", true).single(),
         auth.admin.rpc("loyalty_program_stats").single(),
       ]);
-      if (settings.error || stats.error) return Response.json({ error: "Não foi possível carregar o Store House Pontos. Confira se o SQL do programa foi aplicado." }, { status: 503 });
+      if (settings.error || stats.error) return Response.json({ error: "Não foi possível carregar o Cinee Pontos. Confira se o SQL do programa foi aplicado." }, { status: 503 });
       return Response.json({ settings: settings.data, stats: stats.data });
     },
     PUT: async ({ request }) => {

@@ -27,9 +27,9 @@ import { categoriesOf } from "@/services/catalog";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "MultiSet Store | Equipamentos profissionais para sua produção" },
-      { name: "description", content: "Explore equipamentos profissionais de áudio, vídeo e iluminação na MultiSet Store." },
-      { property: "og:title", content: "MultiSet Store | Equipamentos profissionais" },
+      { title: "Cinee | Equipamentos profissionais para sua produção" },
+      { name: "description", content: "Explore equipamentos profissionais de áudio, vídeo e iluminação na Cinee." },
+      { property: "og:title", content: "Cinee | Equipamentos profissionais" },
       { property: "og:description", content: "Equipamentos profissionais de áudio, vídeo e iluminação para sua produção." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -76,7 +76,7 @@ function Index() {
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-4 sm:pb-7 sm:pt-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e95b19]">Explore a MultiSet</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e95b19]">Explore a Cinee</p>
               <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#171a1f] sm:text-2xl">Equipamentos profissionais para sua produção</h1>
             </div>
 
@@ -106,7 +106,7 @@ function Index() {
               </>
             ) : (
               <div className="flex min-h-[176px] flex-col justify-center bg-[linear-gradient(110deg,#202329,#353a42)] px-5 py-6 sm:min-h-[360px] sm:px-12 sm:py-10">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">MultiSet Store · Seleção profissional</p>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">Cinee · Seleção profissional</p>
                 <h2 className="mt-3 max-w-xl text-2xl font-semibold leading-tight text-white sm:text-4xl">Tecnologia para imagem, luz e som.</h2>
                 <p className="mt-3 hidden max-w-lg text-sm leading-6 text-white/70 sm:block">Explore nosso catálogo de equipamentos profissionais e encontre a solução para sua produção.</p>
                 <Link to="/catalogo" className="mt-5 inline-flex w-fit items-center gap-2 rounded-md bg-[#ff681f] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#e95712]">Explorar produtos <ArrowRight className="size-4"/></Link>
@@ -192,7 +192,7 @@ function Index() {
               ) : (
                 <Link to="/catalogo" className="group relative isolate flex min-h-[220px] overflow-hidden rounded-[28px] bg-[#10232e] text-white sm:min-h-[230px]">
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_90%_20%,rgba(255,104,31,0.25),transparent_45%),linear-gradient(120deg,#10232e,#162d3b)]" />
-                  <div className="relative z-10 flex max-w-[75%] flex-col items-start justify-center p-6 sm:p-7"><span className="text-[10px] font-bold uppercase tracking-[0.18em] text-orange-300">MultiSet Store</span><h3 className="mt-2 text-xl font-semibold leading-tight sm:text-2xl">Tecnologia para sua próxima produção.</h3><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">Conhecer catálogo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span></div>
+                  <div className="relative z-10 flex max-w-[75%] flex-col items-start justify-center p-6 sm:p-7"><span className="text-[10px] font-bold uppercase tracking-[0.18em] text-orange-300">Cinee</span><h3 className="mt-2 text-xl font-semibold leading-tight sm:text-2xl">Tecnologia para sua próxima produção.</h3><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">Conhecer catálogo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span></div>
                 </Link>
               )}
             </div>

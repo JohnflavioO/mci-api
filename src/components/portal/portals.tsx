@@ -59,7 +59,7 @@ export const portals = {
       { slug: "cupons", label: "Cupons de desconto", icon: Tags, group: "Marketing", description: "Crie códigos de desconto, validade e limites de uso." },
       { slug: "notificacoes", label: "Notificações da loja", icon: Megaphone, group: "Marketing", description: "Configure prova social, promoções e avisos flutuantes na loja." },
       { slug: "webchat", label: "Webchat (atendimento)", icon: MessageCircle, group: "Marketing", description: "Instale o chat de atendimento do Tendidesk na loja." },
-      { slug: "pontos-clientes", label: "MultiSet Pontos", icon: Coins, group: "Marketing", description: "Programa de pontos do cliente final: regras e saldo dos clientes." },
+      { slug: "pontos-clientes", label: "Cinee Pontos", icon: Coins, group: "Marketing", description: "Programa de pontos do cliente final: regras e saldo dos clientes." },
       { slug: "pedidos", label: "Pedidos", icon: ShoppingCart, group: "Operação comercial", description: "Pedidos de clientes e revendedores." },
       { slug: "precos", label: "Preços", icon: Tags, group: "Operação comercial", description: "Tabelas de preço para clientes e revendedores." },
       { slug: "desconto-progressivo", label: "Desconto por volume", icon: TrendingUp, group: "Operação comercial", description: "Configure descontos por quantidade de luminárias no pedido." },

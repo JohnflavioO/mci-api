@@ -26,10 +26,10 @@ export const Route = createFileRoute("/entrar")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar | MultiSet Store" },
-      { name: "description", content: "Acesse sua conta de cliente, revendedor ou afiliado MultiSet Store." },
-      { property: "og:title", content: "Entrar | MultiSet Store" },
-      { property: "og:description", content: "Acesse sua conta de cliente, revendedor ou afiliado MultiSet Store." },
+      { title: "Entrar | Cinee" },
+      { name: "description", content: "Acesse sua conta de cliente, revendedor ou afiliado Cinee." },
+      { property: "og:title", content: "Entrar | Cinee" },
+      { property: "og:description", content: "Acesse sua conta de cliente, revendedor ou afiliado Cinee." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -63,7 +63,7 @@ function Login() {
         <div className="rounded-xl border border-border bg-card p-7 shadow-sm sm:p-9">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-brand">{admin ? "Área administrativa" : "Clientes, revendedores e afiliados"}</p>
           <h1 className="mt-3 font-display text-3xl font-bold">{admin ? "Entrar como administrador" : "Entrar na sua conta"}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{admin ? "Acesso exclusivo para a equipe MultiSet Store." : "Use o e-mail e a senha cadastrados para acessar seu portal."}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{admin ? "Acesso exclusivo para a equipe Cinee." : "Use o e-mail e a senha cadastrados para acessar seu portal."}</p>
           <form className="mt-8 space-y-5" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
             <div><Label htmlFor="email">E-mail</Label><Input id="email" type="email" autoComplete="username" required disabled={m.isPending} className={field} value={email} onChange={(e) => setEmail(e.target.value)} /></div>
             <PasswordField id="pw" label="Senha" autoComplete="current-password" required disabled={m.isPending} className={field} value={password} onChange={setPassword} showGenerator={false} showStrength={false} />

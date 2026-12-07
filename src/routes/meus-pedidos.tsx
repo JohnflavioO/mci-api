@@ -14,9 +14,9 @@ import { ORDER_STATUS_LABEL, orderService } from "@/services";
 export const Route = createFileRoute("/meus-pedidos")({
   head: () => ({
     meta: [
-      { title: "Minha conta | MultiSet Store" },
+      { title: "Minha conta | Cinee" },
       { name: "description", content: "Consulte seus pedidos e mantenha seus dados de contato atualizados." },
-      { property: "og:title", content: "Minha conta | MultiSet Store" },
+      { property: "og:title", content: "Minha conta | Cinee" },
       { property: "og:description", content: "Consulte seus pedidos e mantenha seus dados de contato atualizados." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -84,7 +84,7 @@ export const Route = createFileRoute("/api/orders")({
       if (createError || typeof orderId !== "string") {
         return Response.json({ error: createError?.code === "23514" ? "Um produto está indisponível, sem estoque ou teve seu preço alterado. Revise o carrinho." : "Não foi possível criar o pedido. Confira os produtos, preços e estoque." }, { status: 400 });
       }
-      // Store House Pontos: o banco valida saldo, limite e elegibilidade e distribui o desconto nos itens.
+      // Cinee Pontos: o banco valida saldo, limite e elegibilidade e distribui o desconto nos itens.
       // Idempotente: numa nova tentativa com a mesma chave, devolve o que já foi aplicado.
       const loyaltyPoints = Number.isInteger(body?.loyalty_points) && Number(body?.loyalty_points) > 0 && Number(body?.loyalty_points) <= 10_000_000 ? Number(body?.loyalty_points) : 0;
       if (loyaltyPoints > 0) {
