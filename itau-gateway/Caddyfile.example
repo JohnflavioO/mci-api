@@ -1,0 +1,15 @@
+# Proxy HTTPS na frente do gateway (Caddy emite e renova o certificado do domínio).
+# Troque pelo seu domínio. A cadeia de CA desse certificado é a que vai para a Central E-Commerce no cadastro do webhook.
+pagamentos.seudominio.com.br {
+	# Só a rota de webhook e a de saúde ficam públicas; /itau/* exige a assinatura do site.
+	reverse_proxy 127.0.0.1:8080 {
+		header_up X-Forwarded-For {remote_host}
+	}
+	request_body {
+		max_size 1MB
+	}
+	log {
+		# Logs de acesso SEM corpo de requisição (o corpo pode ter número de cartão).
+		output file /var/log/caddy/itau-gateway.log
+	}
+}

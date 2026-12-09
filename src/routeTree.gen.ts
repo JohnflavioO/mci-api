@@ -62,6 +62,7 @@ import { Route as ApiOrdersOrderIdRouteImport } from './routes/api/orders/$order
 import { Route as ApiPublicInfinitepayConfirmRouteImport } from './routes/api/public/infinitepay-confirm'
 import { Route as ApiPublicInfinitepayHealthRouteImport } from './routes/api/public/infinitepay-health'
 import { Route as ApiPublicInfinitepayWebhookRouteImport } from './routes/api/public/infinitepay-webhook'
+import { Route as ApiPublicItauWebhookRouteImport } from './routes/api/public/itau-webhook'
 import { Route as ApiPublicPagarmeWebhookRouteImport } from './routes/api/public/pagarme-webhook'
 import { Route as ApiAdminOrdersOrderIdRouteImport } from './routes/api/admin/orders/$orderId'
 import { Route as ApiShippingMelhorEnvioCallbackRouteImport } from './routes/api/shipping/melhor-envio/callback'
@@ -339,6 +340,11 @@ const ApiPublicInfinitepayWebhookRoute =
     path: '/api/public/infinitepay-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicItauWebhookRoute = ApiPublicItauWebhookRouteImport.update({
+  id: '/api/public/itau-webhook',
+  path: '/api/public/itau-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPagarmeWebhookRoute = ApiPublicPagarmeWebhookRouteImport.update({
   id: '/api/public/pagarme-webhook',
   path: '/api/public/pagarme-webhook',
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
+  '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
@@ -479,6 +486,7 @@ export interface FileRoutesByTo {
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
+  '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
@@ -540,6 +548,7 @@ export interface FileRoutesById {
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
+  '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
@@ -602,6 +611,7 @@ export interface FileRouteTypes {
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
+    | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
@@ -659,6 +669,7 @@ export interface FileRouteTypes {
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
+    | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
@@ -719,6 +730,7 @@ export interface FileRouteTypes {
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
+    | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
@@ -767,6 +779,7 @@ export interface RootRouteChildren {
   ApiPublicInfinitepayConfirmRoute: typeof ApiPublicInfinitepayConfirmRoute
   ApiPublicInfinitepayHealthRoute: typeof ApiPublicInfinitepayHealthRoute
   ApiPublicInfinitepayWebhookRoute: typeof ApiPublicInfinitepayWebhookRoute
+  ApiPublicItauWebhookRoute: typeof ApiPublicItauWebhookRoute
   ApiPublicPagarmeWebhookRoute: typeof ApiPublicPagarmeWebhookRoute
   ApiAdminOrdersOrderIdRoute: typeof ApiAdminOrdersOrderIdRoute
 }
@@ -1144,6 +1157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicInfinitepayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/itau-webhook': {
+      id: '/api/public/itau-webhook'
+      path: '/api/public/itau-webhook'
+      fullPath: '/api/public/itau-webhook'
+      preLoaderRoute: typeof ApiPublicItauWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pagarme-webhook': {
       id: '/api/public/pagarme-webhook'
       path: '/api/public/pagarme-webhook'
@@ -1303,6 +1323,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicInfinitepayConfirmRoute: ApiPublicInfinitepayConfirmRoute,
   ApiPublicInfinitepayHealthRoute: ApiPublicInfinitepayHealthRoute,
   ApiPublicInfinitepayWebhookRoute: ApiPublicInfinitepayWebhookRoute,
+  ApiPublicItauWebhookRoute: ApiPublicItauWebhookRoute,
   ApiPublicPagarmeWebhookRoute: ApiPublicPagarmeWebhookRoute,
   ApiAdminOrdersOrderIdRoute: ApiAdminOrdersOrderIdRoute,
 }

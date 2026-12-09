@@ -1,0 +1,12 @@
+{
+  "name": "itau-gateway",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Servidor intermediário da Store House para o Itaú Checkout: IP fixo, mTLS, token OAuth e repasse de webhooks.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
