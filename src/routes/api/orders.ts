@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { checkoutProvider } from "@/server/payments/checkout-provider";
+import { availableMethods, readCheckoutSettings } from "@/server/payments/checkout-settings";
+import { ItauApiError, itauConfig } from "@/server/payments/itau/client";
+import { createPixCharge } from "@/server/payments/itau/pix";
 import { loyaltyError } from "@/lib/loyalty";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,7 +29,6 @@ export const Route = createFileRoute("/api/orders")({
       const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
       const payment = checkoutProvider();
       if (!url || !publishableKey || !serviceRoleKey) return Response.json({ error: "Criação de pedidos não configurada no servidor." }, { status: 503 });
-      if (!payment) return Response.json({ error: "Checkout indisponível no servidor." }, { status: 503 });
       const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!token) return Response.json({ error: "Entre na sua conta antes de finalizar." }, { status: 401 });
       const userClient = createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -39,6 +41,7 @@ export const Route = createFileRoute("/api/orders")({
         shipping?: { provider?: unknown; service?: unknown; quote_token?: unknown };
         pickup_authorization?: { name?: unknown; cpf?: unknown; plate?: unknown } | null;
         loyalty_points?: unknown;
+        payment_method?: unknown;
       } | null;
       if (!Array.isArray(body?.items) || body.items.length < 1 || body.items.length > 50) return Response.json({ error: "Itens do pedido inválidos." }, { status: 400 });
       const items = body.items.map((item) => {
@@ -72,6 +75,15 @@ export const Route = createFileRoute("/api/orders")({
       if (quote.exp < Date.now() || quote.cep !== cep || quote.provider !== selectedShipping.provider || quote.service !== selectedShipping.service || JSON.stringify(requested) !== JSON.stringify(quoted) || !Number.isFinite(quote.price) || quote.price < 0) return Response.json({ error: "Cotação expirada ou diferente do carrinho. Calcule novamente." }, { status: 409 });
       const idempotencyKey = typeof body?.idempotency_key === "string" && UUID.test(body.idempotency_key) ? body.idempotency_key : crypto.randomUUID();
       const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      // Provedor escolhido no admin. Nunca há troca silenciosa: se o ativo não estiver pronto, o checkout recusa.
+      const settings = await readCheckoutSettings(db);
+      const itau = settings.activeProvider === "itau" ? itauConfig() : null;
+      const methods = availableMethods(settings, !!itau);
+      const paymentMethod = typeof body?.payment_method === "string" ? body.payment_method : methods[0];
+      if (!methods.length || (settings.activeProvider === "infinitepay" && !payment)) return Response.json({ error: "Checkout indisponível no servidor." }, { status: 503 });
+      if (!paymentMethod || !methods.includes(paymentMethod as never)) return Response.json({ error: "Forma de pagamento indisponível. Atualize a página e escolha outra." }, { status: 400 });
+      const providerName = settings.activeProvider === "itau" ? "itau" : payment!.name;
+      const customerIp = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "0.0.0.0";
       const { data: orderId, error: createError } = await db.rpc("create_order_with_affiliate", {
         p_user_id: auth.user.id,
         p_idempotency_key: idempotencyKey,
@@ -95,10 +107,17 @@ export const Route = createFileRoute("/api/orders")({
         }
       }
       const { data: order, error: orderError } = await db.from("orders")
-        .select("id,total,status,provider,provider_checkout_url,shipping_amount,loyalty_points_used,loyalty_discount_amount")
+        .select("id,total,status,provider,provider_checkout_url,shipping_amount,loyalty_points_used,loyalty_discount_amount,itau_order_id,pix_emv,pix_qr_base64,pix_expires_at")
         .eq("id", orderId).eq("user_id", auth.user.id).single();
       if (orderError || !order) return Response.json({ error: "Pedido criado, mas não foi possível carregar seus dados para pagamento." }, { status: 503 });
       if (order.status !== "pending_payment") return Response.json({ error: "Este pedido não está mais aguardando pagamento." }, { status: 409 });
+      // Pedido que já tem Pix emitido no Itaú: não recalcula frete nem total (o QR Code tem valor fixo).
+      if (order.itau_order_id) {
+        if (order.pix_emv && order.pix_expires_at && Date.parse(order.pix_expires_at) > Date.now() + 60_000) {
+          return Response.json({ order_id: order.id, checkout_url: `/pagamento/pix/${order.id}`, total: Number(order.total), loyalty_discount: Number(order.loyalty_discount_amount ?? 0) }, { status: 200 });
+        }
+        return Response.json({ error: "O pagamento deste pedido já foi iniciado. Confira em Meus pedidos ou volte ao carrinho para gerar um novo pedido." }, { status: 409 });
+      }
       const shippingAmount = Number(quote.price.toFixed(2));
       const updatedTotal = Number((Number(order.total) - Number(order.shipping_amount ?? 0) + shippingAmount).toFixed(2));
       const { data: savedShipping, error: shippingSaveError } = await db.from("orders").update({
@@ -109,10 +128,10 @@ export const Route = createFileRoute("/api/orders")({
       if (shippingSaveError || !savedShipping) return Response.json({ error: "Não foi possível registrar o frete no pedido. Nenhum pagamento foi iniciado." }, { status: 503 });
       order.total = updatedTotal;
       order.provider_checkout_url = null;
-      if (order.provider && order.provider !== payment.name) return Response.json({ error: "Este pedido já está vinculado a outro meio de pagamento." }, { status: 409 });
+      if (order.provider && order.provider !== providerName) return Response.json({ error: "Este pedido já está vinculado a outro meio de pagamento." }, { status: 409 });
       if (order.provider_checkout_url) return Response.json({ order_id: order.id, checkout_url: order.provider_checkout_url, total: Number(order.total), loyalty_discount: Number(order.loyalty_discount_amount ?? 0) }, { status: 200 });
       if (!order.provider) {
-        const { error: providerError } = await db.from("orders").update({ provider: payment.name, provider_order_id: order.id })
+        const { error: providerError } = await db.from("orders").update({ provider: providerName, provider_order_id: order.id, ...(providerName === "itau" ? { payment_method: paymentMethod } : {}) })
           .eq("id", order.id).eq("status", "pending_payment").is("provider", null);
         if (providerError) return Response.json({ error: "Não foi possível reservar o pedido para pagamento." }, { status: 503 });
       }
@@ -157,9 +176,28 @@ export const Route = createFileRoute("/api/orders")({
       }).eq("id", order.id).eq("user_id", auth.user.id);
       if (customerDataError) return Response.json({ error: "Não foi possível salvar os dados de faturamento e entrega. Seu carrinho foi preservado; tente novamente." }, { status: 503 });
 
+      // Itaú Checkout: Pix com QR Code na nossa página (/pagamento/pix/:id).
+      if (providerName === "itau" && itau) {
+        const pixUrl = `/pagamento/pix/${order.id}`;
+        let pix;
+        try {
+          pix = await createPixCharge(itau, { orderId: order.id, total: Number(order.total), customerIp, expirationMinutes: settings.pixExpirationMinutes });
+        } catch (error) {
+          const timeout = error instanceof ItauApiError && error.timeout;
+          return Response.json({ error: timeout ? "O Itaú demorou para responder. Confira em Meus pedidos antes de tentar de novo." : "Não foi possível gerar o Pix agora. Seu pedido foi preservado; tente novamente." }, { status: 502 });
+        }
+        const { error: pixSaveError } = await db.from("orders").update({
+          itau_order_id: pix.itauOrderId, itau_payment_id: pix.paymentId, provider_charge_id: pix.itauOrderId,
+          pix_txid: pix.txId, pix_emv: pix.emv, pix_qr_base64: pix.qrBase64, pix_expires_at: pix.expiresAt,
+          provider_checkout_url: pixUrl, payment_link_created_at: new Date().toISOString(),
+        }).eq("id", order.id).eq("status", "pending_payment").eq("provider", "itau");
+        if (pixSaveError) return Response.json({ error: "O Pix foi gerado, mas não foi possível registrá-lo. Tente novamente em instantes." }, { status: 503 });
+        return Response.json({ order_id: order.id, checkout_url: pixUrl, total: Number(order.total), loyalty_discount: Number(order.loyalty_discount_amount ?? 0) }, { status: 201 });
+      }
+
       let checkoutUrl: string;
       try {
-        checkoutUrl = await payment.createCheckout({
+        checkoutUrl = await payment!.createCheckout({
           orderId: order.id,
           items: orderItems.map((item) => ({ name: item.name_snapshot, qty: item.qty, unitPrice: Number(item.unit_price), lineTotal: item.line_total == null ? null : Number(item.line_total) })),
           shippingAmount: Number(order.shipping_amount ?? 0),

@@ -36,6 +36,7 @@ import { Route as AdminProdutosRouteImport } from './routes/admin.produtos'
 import { Route as AdminRevendedoresRouteImport } from './routes/admin.revendedores'
 import { Route as AfiliadoIndexRouteImport } from './routes/afiliado.index'
 import { Route as AfiliadoSecaoRouteImport } from './routes/afiliado.$secao'
+import { Route as ApiCheckoutConfigRouteImport } from './routes/api/checkout-config'
 import { Route as ApiLoyaltyRouteImport } from './routes/api/loyalty'
 import { Route as ApiOrdersRouteImport } from './routes/api/orders'
 import { Route as ApiShippingRouteImport } from './routes/api/shipping'
@@ -58,12 +59,14 @@ import { Route as ApiAffiliateLinksRouteImport } from './routes/api/affiliate/li
 import { Route as ApiAffiliatePayoutsRouteImport } from './routes/api/affiliate/payouts'
 import { Route as ApiAffiliateRewardsRouteImport } from './routes/api/affiliate/rewards'
 import { Route as ApiAffiliateSettingsRouteImport } from './routes/api/affiliate/settings'
+import { Route as ApiInternalItauRefundsRouteImport } from './routes/api/internal/itau-refunds'
 import { Route as ApiOrdersOrderIdRouteImport } from './routes/api/orders/$orderId'
 import { Route as ApiPublicInfinitepayConfirmRouteImport } from './routes/api/public/infinitepay-confirm'
 import { Route as ApiPublicInfinitepayHealthRouteImport } from './routes/api/public/infinitepay-health'
 import { Route as ApiPublicInfinitepayWebhookRouteImport } from './routes/api/public/infinitepay-webhook'
 import { Route as ApiPublicItauWebhookRouteImport } from './routes/api/public/itau-webhook'
 import { Route as ApiPublicPagarmeWebhookRouteImport } from './routes/api/public/pagarme-webhook'
+import { Route as PagamentoPixOrderIdRouteImport } from './routes/pagamento.pix.$orderId'
 import { Route as ApiAdminOrdersOrderIdRouteImport } from './routes/api/admin/orders/$orderId'
 import { Route as ApiShippingMelhorEnvioCallbackRouteImport } from './routes/api/shipping/melhor-envio/callback'
 import { Route as ApiShippingMelhorEnvioConnectRouteImport } from './routes/api/shipping/melhor-envio/connect'
@@ -204,6 +207,11 @@ const AfiliadoSecaoRoute = AfiliadoSecaoRouteImport.update({
   path: '/$secao',
   getParentRoute: () => AfiliadoRoute,
 } as any)
+const ApiCheckoutConfigRoute = ApiCheckoutConfigRouteImport.update({
+  id: '/api/checkout-config',
+  path: '/api/checkout-config',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLoyaltyRoute = ApiLoyaltyRouteImport.update({
   id: '/api/loyalty',
   path: '/api/loyalty',
@@ -317,6 +325,11 @@ const ApiAffiliateSettingsRoute = ApiAffiliateSettingsRouteImport.update({
   path: '/api/affiliate/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInternalItauRefundsRoute = ApiInternalItauRefundsRouteImport.update({
+  id: '/api/internal/itau-refunds',
+  path: '/api/internal/itau-refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersOrderIdRoute = ApiOrdersOrderIdRouteImport.update({
   id: '/$orderId',
   path: '/$orderId',
@@ -348,6 +361,11 @@ const ApiPublicItauWebhookRoute = ApiPublicItauWebhookRouteImport.update({
 const ApiPublicPagarmeWebhookRoute = ApiPublicPagarmeWebhookRouteImport.update({
   id: '/api/public/pagarme-webhook',
   path: '/api/public/pagarme-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagamentoPixOrderIdRoute = PagamentoPixOrderIdRouteImport.update({
+  id: '/pagamento/pix/$orderId',
+  path: '/pagamento/pix/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminOrdersOrderIdRoute = ApiAdminOrdersOrderIdRouteImport.update({
@@ -400,6 +418,7 @@ export interface FileRoutesByFullPath {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/revendedores': typeof AdminRevendedoresRoute
   '/afiliado/$secao': typeof AfiliadoSecaoRoute
+  '/api/checkout-config': typeof ApiCheckoutConfigRoute
   '/api/loyalty': typeof ApiLoyaltyRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
   '/api/shipping': typeof ApiShippingRouteWithChildren
@@ -424,12 +443,14 @@ export interface FileRoutesByFullPath {
   '/api/affiliate/payouts': typeof ApiAffiliatePayoutsRoute
   '/api/affiliate/rewards': typeof ApiAffiliateRewardsRoute
   '/api/affiliate/settings': typeof ApiAffiliateSettingsRoute
+  '/api/internal/itau-refunds': typeof ApiInternalItauRefundsRoute
   '/api/orders/$orderId': typeof ApiOrdersOrderIdRoute
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
   '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
+  '/pagamento/pix/$orderId': typeof PagamentoPixOrderIdRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
   '/api/shipping/melhor-envio/connect': typeof ApiShippingMelhorEnvioConnectRoute
@@ -458,6 +479,7 @@ export interface FileRoutesByTo {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/revendedores': typeof AdminRevendedoresRoute
   '/afiliado/$secao': typeof AfiliadoSecaoRoute
+  '/api/checkout-config': typeof ApiCheckoutConfigRoute
   '/api/loyalty': typeof ApiLoyaltyRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
   '/api/shipping': typeof ApiShippingRouteWithChildren
@@ -482,12 +504,14 @@ export interface FileRoutesByTo {
   '/api/affiliate/payouts': typeof ApiAffiliatePayoutsRoute
   '/api/affiliate/rewards': typeof ApiAffiliateRewardsRoute
   '/api/affiliate/settings': typeof ApiAffiliateSettingsRoute
+  '/api/internal/itau-refunds': typeof ApiInternalItauRefundsRoute
   '/api/orders/$orderId': typeof ApiOrdersOrderIdRoute
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
   '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
+  '/pagamento/pix/$orderId': typeof PagamentoPixOrderIdRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
   '/api/shipping/melhor-envio/connect': typeof ApiShippingMelhorEnvioConnectRoute
@@ -520,6 +544,7 @@ export interface FileRoutesById {
   '/admin/produtos': typeof AdminProdutosRoute
   '/admin/revendedores': typeof AdminRevendedoresRoute
   '/afiliado/$secao': typeof AfiliadoSecaoRoute
+  '/api/checkout-config': typeof ApiCheckoutConfigRoute
   '/api/loyalty': typeof ApiLoyaltyRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
   '/api/shipping': typeof ApiShippingRouteWithChildren
@@ -544,12 +569,14 @@ export interface FileRoutesById {
   '/api/affiliate/payouts': typeof ApiAffiliatePayoutsRoute
   '/api/affiliate/rewards': typeof ApiAffiliateRewardsRoute
   '/api/affiliate/settings': typeof ApiAffiliateSettingsRoute
+  '/api/internal/itau-refunds': typeof ApiInternalItauRefundsRoute
   '/api/orders/$orderId': typeof ApiOrdersOrderIdRoute
   '/api/public/infinitepay-confirm': typeof ApiPublicInfinitepayConfirmRoute
   '/api/public/infinitepay-health': typeof ApiPublicInfinitepayHealthRoute
   '/api/public/infinitepay-webhook': typeof ApiPublicInfinitepayWebhookRoute
   '/api/public/itau-webhook': typeof ApiPublicItauWebhookRoute
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
+  '/pagamento/pix/$orderId': typeof PagamentoPixOrderIdRoute
   '/api/admin/orders/$orderId': typeof ApiAdminOrdersOrderIdRoute
   '/api/shipping/melhor-envio/callback': typeof ApiShippingMelhorEnvioCallbackRoute
   '/api/shipping/melhor-envio/connect': typeof ApiShippingMelhorEnvioConnectRoute
@@ -583,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin/revendedores'
     | '/afiliado/$secao'
+    | '/api/checkout-config'
     | '/api/loyalty'
     | '/api/orders'
     | '/api/shipping'
@@ -607,12 +635,14 @@ export interface FileRouteTypes {
     | '/api/affiliate/payouts'
     | '/api/affiliate/rewards'
     | '/api/affiliate/settings'
+    | '/api/internal/itau-refunds'
     | '/api/orders/$orderId'
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
     | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
+    | '/pagamento/pix/$orderId'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
     | '/api/shipping/melhor-envio/connect'
@@ -641,6 +671,7 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin/revendedores'
     | '/afiliado/$secao'
+    | '/api/checkout-config'
     | '/api/loyalty'
     | '/api/orders'
     | '/api/shipping'
@@ -665,12 +696,14 @@ export interface FileRouteTypes {
     | '/api/affiliate/payouts'
     | '/api/affiliate/rewards'
     | '/api/affiliate/settings'
+    | '/api/internal/itau-refunds'
     | '/api/orders/$orderId'
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
     | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
+    | '/pagamento/pix/$orderId'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
     | '/api/shipping/melhor-envio/connect'
@@ -702,6 +735,7 @@ export interface FileRouteTypes {
     | '/admin/produtos'
     | '/admin/revendedores'
     | '/afiliado/$secao'
+    | '/api/checkout-config'
     | '/api/loyalty'
     | '/api/orders'
     | '/api/shipping'
@@ -726,12 +760,14 @@ export interface FileRouteTypes {
     | '/api/affiliate/payouts'
     | '/api/affiliate/rewards'
     | '/api/affiliate/settings'
+    | '/api/internal/itau-refunds'
     | '/api/orders/$orderId'
     | '/api/public/infinitepay-confirm'
     | '/api/public/infinitepay-health'
     | '/api/public/infinitepay-webhook'
     | '/api/public/itau-webhook'
     | '/api/public/pagarme-webhook'
+    | '/pagamento/pix/$orderId'
     | '/api/admin/orders/$orderId'
     | '/api/shipping/melhor-envio/callback'
     | '/api/shipping/melhor-envio/connect'
@@ -756,6 +792,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   RevendedorRoute: typeof RevendedorRouteWithChildren
   SejaAfiliadoRoute: typeof SejaAfiliadoRoute
+  ApiCheckoutConfigRoute: typeof ApiCheckoutConfigRoute
   ApiLoyaltyRoute: typeof ApiLoyaltyRoute
   ApiOrdersRoute: typeof ApiOrdersRouteWithChildren
   ApiShippingRoute: typeof ApiShippingRouteWithChildren
@@ -776,11 +813,13 @@ export interface RootRouteChildren {
   ApiAffiliatePayoutsRoute: typeof ApiAffiliatePayoutsRoute
   ApiAffiliateRewardsRoute: typeof ApiAffiliateRewardsRoute
   ApiAffiliateSettingsRoute: typeof ApiAffiliateSettingsRoute
+  ApiInternalItauRefundsRoute: typeof ApiInternalItauRefundsRoute
   ApiPublicInfinitepayConfirmRoute: typeof ApiPublicInfinitepayConfirmRoute
   ApiPublicInfinitepayHealthRoute: typeof ApiPublicInfinitepayHealthRoute
   ApiPublicInfinitepayWebhookRoute: typeof ApiPublicInfinitepayWebhookRoute
   ApiPublicItauWebhookRoute: typeof ApiPublicItauWebhookRoute
   ApiPublicPagarmeWebhookRoute: typeof ApiPublicPagarmeWebhookRoute
+  PagamentoPixOrderIdRoute: typeof PagamentoPixOrderIdRoute
   ApiAdminOrdersOrderIdRoute: typeof ApiAdminOrdersOrderIdRoute
 }
 
@@ -975,6 +1014,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AfiliadoSecaoRouteImport
       parentRoute: typeof AfiliadoRoute
     }
+    '/api/checkout-config': {
+      id: '/api/checkout-config'
+      path: '/api/checkout-config'
+      fullPath: '/api/checkout-config'
+      preLoaderRoute: typeof ApiCheckoutConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/loyalty': {
       id: '/api/loyalty'
       path: '/api/loyalty'
@@ -1129,6 +1175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAffiliateSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/itau-refunds': {
+      id: '/api/internal/itau-refunds'
+      path: '/api/internal/itau-refunds'
+      fullPath: '/api/internal/itau-refunds'
+      preLoaderRoute: typeof ApiInternalItauRefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orders/$orderId': {
       id: '/api/orders/$orderId'
       path: '/$orderId'
@@ -1169,6 +1222,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/pagarme-webhook'
       fullPath: '/api/public/pagarme-webhook'
       preLoaderRoute: typeof ApiPublicPagarmeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pagamento/pix/$orderId': {
+      id: '/pagamento/pix/$orderId'
+      path: '/pagamento/pix/$orderId'
+      fullPath: '/pagamento/pix/$orderId'
+      preLoaderRoute: typeof PagamentoPixOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/orders/$orderId': {
@@ -1300,6 +1360,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   RevendedorRoute: RevendedorRouteWithChildren,
   SejaAfiliadoRoute: SejaAfiliadoRoute,
+  ApiCheckoutConfigRoute: ApiCheckoutConfigRoute,
   ApiLoyaltyRoute: ApiLoyaltyRoute,
   ApiOrdersRoute: ApiOrdersRouteWithChildren,
   ApiShippingRoute: ApiShippingRouteWithChildren,
@@ -1320,11 +1381,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAffiliatePayoutsRoute: ApiAffiliatePayoutsRoute,
   ApiAffiliateRewardsRoute: ApiAffiliateRewardsRoute,
   ApiAffiliateSettingsRoute: ApiAffiliateSettingsRoute,
+  ApiInternalItauRefundsRoute: ApiInternalItauRefundsRoute,
   ApiPublicInfinitepayConfirmRoute: ApiPublicInfinitepayConfirmRoute,
   ApiPublicInfinitepayHealthRoute: ApiPublicInfinitepayHealthRoute,
   ApiPublicInfinitepayWebhookRoute: ApiPublicInfinitepayWebhookRoute,
   ApiPublicItauWebhookRoute: ApiPublicItauWebhookRoute,
   ApiPublicPagarmeWebhookRoute: ApiPublicPagarmeWebhookRoute,
+  PagamentoPixOrderIdRoute: PagamentoPixOrderIdRoute,
   ApiAdminOrdersOrderIdRoute: ApiAdminOrdersOrderIdRoute,
 }
 export const routeTree = rootRouteImport

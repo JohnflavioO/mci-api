@@ -120,6 +120,31 @@ Sem mudanças necessárias em: estoque, comissão de afiliado, Store House Ponto
 | 5. Itaú Pay | Jornada com redirecionamento |
 | 6. Admin e homologação | Troca de provedor, configuração de parcelas, detalhes da transação, checklist de homologação (10.6) e produção (13.1) |
 
+### Status das fases
+
+- **Fase 1 (fundação): pronta** — branch `feat/itau-fase-1-fundacao`.
+- **Fase 2 (Pix): pronta** — branch `feat/itau-fase-2-pix` (inclui a fase 1).
+  - Checkout mostra "Forma de pagamento: Pix" quando o Itaú é o provedor ativo; o botão vira "Gerar Pix".
+  - `/pagamento/pix/:pedido`: QR Code, Copia e Cola, contagem regressiva e atualização a cada 5 s.
+    O botão "Já paguei" e a própria atualização conferem o pedido direto no Itaú (no Sandbox não existe webhook).
+  - Status do Pix conforme a seção 5.2.3: PENDING vencido = expirado (pedido cancelado e pontos devolvidos),
+    CANCELED = devolvido (estorno), DENIED de webhook = devolução recusada (não altera o pedido).
+  - Estornos: `/api/internal/itau-refunds` pede ao Itaú a devolução dos pedidos em `refund_required` do Itaú
+    (uma vez por pedido) e confere os já pedidos. A fila antiga (`claim_refund`) não filtra provedor e não é usada aqui.
+
+### Como ativar o Pix (Sandbox primeiro)
+
+1. Aplicar no Supabase, nesta ordem: `20261209100000_itau_checkout_foundation.sql` e `20261209120000_itau_pix.sql`.
+2. Subir o `itau-gateway` com as credenciais de **Sandbox** (ver `itau-gateway/README.md`).
+3. Na Vercel (ambiente de Preview para testar): `ITAU_ENABLED=true`, `ITAU_GATEWAY_URL=https://pagamentos.seudominio.com.br`,
+   `ITAU_GATEWAY_SECRET` (o mesmo `GATEWAY_SECRET` do gateway) e `CRON_SECRET` (16+ caracteres).
+4. Trocar o provedor: `update checkout_settings set active_provider = 'itau';` (a tela de admin para isso vem na fase 6).
+   Para voltar à InfinitePay: `update checkout_settings set active_provider = 'infinitepay';`.
+5. Estornos automáticos: agendar `GET /api/internal/itau-refunds` (Vercel Cron com `CRON_SECRET`; a frequência
+   disponível depende do plano da Vercel) ou chamar manualmente com `Authorization: Bearer <CRON_SECRET>`.
+
+Enquanto a fase 3 (cartão) não estiver pronta, ativar o Itaú deixa a loja **só com Pix**.
+
 ## 8. Perguntas para a Rede
 
 - Existe consulta de pedido pelo nosso `companyOrderId`? A seção 12.1.2 manda consultar antes de reenviar após

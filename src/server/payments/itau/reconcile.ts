@@ -8,7 +8,7 @@ export type ReconcileDeps = {
   /** Consulta o pedido no Itaú (fonte da verdade). */
   getItauOrder(itauOrderId: string): Promise<ItauOrder>;
   /** Pedido da loja: só o necessário para conferir que a cobrança é dele. */
-  loadOrder(orderId: string): Promise<{ id: string; provider: string | null; itau_order_id: string | null } | null>;
+  loadOrder(orderId: string): Promise<{ id: string; provider: string | null; itau_order_id: string | null; status: string } | null>;
   /** Grava os dados do pagamento (bandeira, final, autorização, NSU...). Nunca número de cartão. */
   saveDetails(orderId: string, summary: ItauPaymentSummary): Promise<void>;
   /** apply_payment_status (idempotente; confere valor e transições no banco). */
@@ -36,14 +36,16 @@ export async function reconcileItauOrder(itauOrderId: string, deps: ReconcileDep
   // A cobrança precisa ser deste pedido e deste provedor.
   if (order.provider !== "itau" || (order.itau_order_id && order.itau_order_id !== summary.itauOrderId)) return { http: 200, outcome: "charge_mismatch" };
 
+  // Cancelamento de algo que já estava pago é estorno (cartão cancelado no mesmo dia, por exemplo).
+  const status = summary.status === "canceled" && (order.status === "paid" || order.status === "refund_required") ? "refunded" : summary.status;
   try { await deps.saveDetails(order.id, summary); } catch { return { http: 503, outcome: "details_save_failed" }; }
   try {
-    const status = await deps.applyStatus({
-      orderId: order.id, chargeId: summary.itauOrderId, status: summary.status,
-      eventId: `itau:${summary.itauOrderId}:${summary.paymentId ?? "-"}:${summary.status}`,
+    const applied = await deps.applyStatus({
+      orderId: order.id, chargeId: summary.itauOrderId, status,
+      eventId: `itau:${summary.itauOrderId}:${summary.paymentId ?? "-"}:${status}`,
       amount: (summary.amountCents ?? 0) / 100,
     });
-    return { http: 200, outcome: status };
+    return { http: 200, outcome: applied };
   } catch (e) {
     const code = (e as { code?: string }).code;
     if (code === "23514" || code === "P0002" || code === "22023") return { http: 200, outcome: `rejected_${code}` };

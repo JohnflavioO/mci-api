@@ -220,6 +220,8 @@ export const orderService = {
     pickupAuthorization: { name: string; cpf: string; plate: string } | null,
     /** Cinee Pontos a usar como desconto (o servidor valida saldo e limite). */
     loyaltyPoints = 0,
+    /** Forma de pagamento escolhida (ex.: "pix" no Itaú). Sem valor, o servidor usa a padrão do provedor ativo. */
+    paymentMethod?: string,
   ): Promise<{ order_id: string; checkout_url: string; total: number }> => {
     const sb = getSupabase();
     const { data, error } = await sb.auth.getSession();
@@ -235,6 +237,7 @@ export const orderService = {
         shipping,
         pickup_authorization: pickupAuthorization,
         loyalty_points: loyaltyPoints > 0 ? Math.floor(loyaltyPoints) : 0,
+        ...(paymentMethod ? { payment_method: paymentMethod } : {}),
       }),
     });
     const body = await response.json().catch(() => ({})) as { order_id?: string; checkout_url?: string; total?: number; error?: string };

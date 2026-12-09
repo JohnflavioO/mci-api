@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Coins, LockKeyhole, UserRound } from "lucide-react";
+import { ArrowRight, CheckCircle2, Coins, LockKeyhole, UserRound, QrCode } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SiteShell } from "@/components/shop/SiteShell";
 import { EmptyState, ErrorState } from "@/components/shop/states";
@@ -92,6 +92,17 @@ function Checkout() {
   // é criado com o preço de revenda, então o resumo usa a mesma estimativa exibida no carrinho.
   const summarySubtotal = productsSubtotal === null ? null : pricing.isReseller && pricing.subtotal != null ? pricing.subtotal : productsSubtotal;
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  // Provedor ativo e formas de pagamento (decididos no servidor/admin).
+  const checkoutConfig = useQuery({
+    queryKey: ["checkout-config"],
+    queryFn: async () => {
+      const response = await fetch("/api/checkout-config", { cache: "no-store" });
+      const body = await response.json().catch(() => ({})) as { provider?: "infinitepay" | "itau" | null; methods?: string[]; pixExpirationMinutes?: number };
+      return { provider: body.provider ?? null, methods: body.methods ?? [], pixExpirationMinutes: body.pixExpirationMinutes ?? 30 };
+    },
+    staleTime: 60_000,
+  });
+  const [paymentMethod, setPaymentMethod] = useState("pix");
   // Programa de pontos (só cliente final): o servidor recalcula e aplica; aqui é a prévia do desconto.
   const [usePoints, setUsePoints] = useState(false);
   const loyalty = useLoyalty(pricing.isReseller ? null : (summarySubtotal ?? pricing.subtotal));
@@ -122,7 +133,7 @@ function Checkout() {
         shipping_complement: cleaned.complement, shipping_district: cleaned.district,
         shipping_city: cleaned.city, shipping_state: cleaned.state,
       }});
-      return orderService.create(items.map((i) => ({ slug: i.slug, qty: i.qty })), cleaned as typeof delivery, idempotencyKey, selectedShipping, pickup ? pickupData : null, loyaltyPoints);
+      return orderService.create(items.map((i) => ({ slug: i.slug, qty: i.qty })), cleaned as typeof delivery, idempotencyKey, selectedShipping, pickup ? pickupData : null, loyaltyPoints, checkoutConfig.data?.provider === "itau" ? paymentMethod : undefined);
     },
     onSuccess: (result) => { trackAddPaymentInfo(analyticsItems(), result.total, pricing.currency); window.location.assign(result.checkout_url); },
   });
@@ -302,10 +313,20 @@ function Checkout() {
                 </div>
               </div>
             </section>}
-            <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-5 shadow-sm sm:p-6">
+            {checkoutConfig.data?.provider === "itau" ? <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-5 shadow-sm sm:p-6">
+              <h2 className="font-display font-semibold">Forma de pagamento</h2>
+              <div className="mt-3 grid gap-2">
+                {checkoutConfig.data.methods.includes("pix") && <label className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white p-4 ${paymentMethod === "pix" ? "border-emerald-500 ring-1 ring-emerald-500" : ""}`}>
+                  <input type="radio" name="payment-method" checked={paymentMethod === "pix"} onChange={() => setPaymentMethod("pix")} className="size-4 accent-emerald-600" />
+                  <QrCode className="size-5 text-emerald-700" />
+                  <span><span className="block font-semibold">Pix</span><span className="block text-xs text-muted-foreground">Aprovação na hora. O QR Code aparece na próxima tela e vale {checkoutConfig.data.pixExpirationMinutes} minutos.</span></span>
+                </label>}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">Pagamento processado pelo Itaú.</p>
+            </section> : <section className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-5 shadow-sm sm:p-6">
               <h2 className="font-display font-semibold">Pagamento protegido pela InfinitePay</h2>
               <p className="mt-1 text-sm text-muted-foreground">Você concluirá o pagamento no ambiente oficial da InfinitePay, com Pix ou cartão. Os dados do pedido ficam registrados na Cinee.</p>
-            </section>
+            </section>}
             <div className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-3 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:rounded-2xl sm:border sm:px-5">
               <div className="text-sm">
                 <p className="text-muted-foreground">{items.reduce((n, i) => n + i.qty, 0)} item(ns){!selectedShipping && pricing.subtotal != null ? " · " + formatPrice(pricing.subtotal, pricing.currency) + " + frete" : ""}</p>
@@ -314,7 +335,7 @@ function Checkout() {
                   return chosen ? <p className="mt-1 font-semibold">Total com entrega: {(summarySubtotal - loyaltyDiscount + chosen.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p> : null;
                 })()}
               </div>
-              <Button type="submit" size="lg" disabled={!profile.data?.authenticated || m.isPending || !selectedShipping} className="min-h-12 min-w-64 bg-[#ff681f] text-white shadow-lg shadow-orange-200 hover:bg-[#e95712]">{m.isPending ? "Preparando seu pagamento…" : "Continuar para pagamento"}</Button>
+              <Button type="submit" size="lg" disabled={!profile.data?.authenticated || m.isPending || !selectedShipping} className="min-h-12 min-w-64 bg-[#ff681f] text-white shadow-lg shadow-orange-200 hover:bg-[#e95712]">{m.isPending ? "Preparando seu pagamento…" : checkoutConfig.data?.provider === "itau" && paymentMethod === "pix" ? "Gerar Pix" : "Continuar para pagamento"}</Button>
             </div>
             {m.isError && <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
               <p className="font-semibold text-foreground">Não foi possível continuar agora</p>

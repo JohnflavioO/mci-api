@@ -96,7 +96,7 @@ describe("chamada ao gateway", () => {
 describe("conciliação", () => {
   const deps = (over: Partial<ReconcileDeps> = {}): ReconcileDeps => ({
     getItauOrder: vi.fn(async () => ITAU_ORDER),
-    loadOrder: vi.fn(async () => ({ id: ORDER, provider: "itau", itau_order_id: null })),
+    loadOrder: vi.fn(async () => ({ id: ORDER, provider: "itau", itau_order_id: null, status: "pending_payment" })),
     saveDetails: vi.fn(async () => undefined),
     applyStatus: vi.fn(async () => "paid"),
     ...over,
@@ -107,8 +107,8 @@ describe("conciliação", () => {
     expect(d.applyStatus).toHaveBeenCalledWith({ orderId: ORDER, chargeId: ITAU_ORDER.orderId, status: "paid", eventId: `itau:${ITAU_ORDER.orderId}:pay-1:paid`, amount: 100.5 });
   });
   it("não mexe em pedido de outro provedor ou de outra cobrança", async () => {
-    expect((await reconcileItauOrder(ITAU_ORDER.orderId, deps({ loadOrder: vi.fn(async () => ({ id: ORDER, provider: "infinitepay", itau_order_id: null })) }))).outcome).toBe("charge_mismatch");
-    expect((await reconcileItauOrder(ITAU_ORDER.orderId, deps({ loadOrder: vi.fn(async () => ({ id: ORDER, provider: "itau", itau_order_id: "outro" })) }))).outcome).toBe("charge_mismatch");
+    expect((await reconcileItauOrder(ITAU_ORDER.orderId, deps({ loadOrder: vi.fn(async () => ({ id: ORDER, provider: "infinitepay", itau_order_id: null, status: "pending_payment" })) }))).outcome).toBe("charge_mismatch");
+    expect((await reconcileItauOrder(ITAU_ORDER.orderId, deps({ loadOrder: vi.fn(async () => ({ id: ORDER, provider: "itau", itau_order_id: "outro", status: "pending_payment" })) }))).outcome).toBe("charge_mismatch");
   });
   it("pede reenvio quando o Itaú ou o banco falham; não reenvia regra de negócio", async () => {
     expect((await reconcileItauOrder(ITAU_ORDER.orderId, deps({ getItauOrder: vi.fn(async () => { throw new Error("x"); }) }))).http).toBe(502);

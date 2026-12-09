@@ -8,7 +8,7 @@ export function itauReconcileDeps(config: ItauConfig): ReconcileDeps {
   return {
     getItauOrder: (id) => getItauOrder(config, id),
     async loadOrder(orderId) {
-      const { data, error } = await db.from("orders").select("id,provider,itau_order_id").eq("id", orderId).maybeSingle();
+      const { data, error } = await db.from("orders").select("id,provider,itau_order_id,status").eq("id", orderId).maybeSingle();
       if (error) throw error;
       return data;
     },

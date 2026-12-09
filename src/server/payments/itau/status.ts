@@ -45,8 +45,27 @@ export type ItauPaymentSummary = {
   pixTxId: string | null;
 };
 
+/** Margem depois da expiração do QR Code antes de considerar o Pix expirado (diferença de relógio). */
+const PIX_EXPIRY_GRACE_MS = 2 * 60_000;
+
+/**
+ * Status do Pix na consulta (seção 5.2.3, "Gestão de status"):
+ *   PENDING  = aguardando pagamento OU já expirado (é preciso olhar expirationDateTime);
+ *   APPROVED = pago (ou com devolução parcial);
+ *   CANCELED = valor total devolvido (não é "cancelado antes de pagar").
+ */
+export function pixStatus(raw: unknown, expirationDateTime: unknown, now: number): NormalizedStatus | null {
+  const status = normalizeItauStatus(raw);
+  if (status === "canceled") return "refunded";
+  if (status === "pending" && typeof expirationDateTime === "string") {
+    const expires = Date.parse(expirationDateTime);
+    if (Number.isFinite(expires) && now > expires + PIX_EXPIRY_GRACE_MS) return "canceled";
+  }
+  return status;
+}
+
 /** Resume o pedido do Itaú no que a loja precisa guardar. Nunca lê nem devolve número de cartão. */
-export function summarizeItauOrder(order: ItauOrder): ItauPaymentSummary | null {
+export function summarizeItauOrder(order: ItauOrder, now = Date.now()): ItauPaymentSummary | null {
   if (!order || typeof order.orderId !== "string") return null;
   const card = order.payments?.cards?.[0];
   const pix = order.payments?.pix?.[0];
@@ -57,7 +76,7 @@ export function summarizeItauOrder(order: ItauOrder): ItauPaymentSummary | null 
     companyOrderId: typeof order.companyOrderId === "string" ? order.companyOrderId : null,
     paymentId: p?.paymentId ?? null,
     method: card ? "card" : pix ? "pix" : null,
-    status: normalizeItauStatus(p?.paymentStatus),
+    status: card ? normalizeItauStatus(card.paymentStatus) : pixStatus(pix?.paymentStatus, pix?.expirationDateTime, now),
     amountCents: cents,
     cardBrand: card?.brand?.name ?? null,
     cardLast4: card && typeof card.last4 === "string" && /^\d{4}$/.test(card.last4) ? card.last4 : null,
